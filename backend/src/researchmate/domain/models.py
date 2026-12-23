@@ -1,0 +1,86 @@
+"""Core value types shared by ingestion, retrieval, generation and evaluation."""
+
+from enum import StrEnum
+from typing import Annotated, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class DomainModel(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Visibility(StrEnum):
+    PRIVATE = "private"
+    PUBLIC = "public"
+
+
+class DocumentStatus(StrEnum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class JobStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class RetrievalSource(StrEnum):
+    BM25 = "bm25"
+    DENSE = "dense"
+    GRAPH = "graph"
+    FUSED = "fused"
+    RERANKED = "reranked"
+
+
+class Chunk(DomainModel):
+    """A passage that can always be traced to its document and pages."""
+
+    id: UUID
+    document_id: UUID
+    ordinal: int = Field(ge=0)
+    text: NonEmptyStr
+    page_start: int = Field(ge=1)
+    page_end: int = Field(ge=1)
+    section_path: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _pages_in_order(self) -> Self:
+        if self.page_end < self.page_start:
+            raise ValueError("page_end must not be before page_start")
+        return self
+
+
+class AccessScope(DomainModel):
+    """Who is asking. Retrieval needs one, so an unscoped search cannot be expressed."""
+
+    user_id: UUID
+
+
+class SearchFilters(DomainModel):
+    document_ids: frozenset[UUID] | None = None
+    year_from: int | None = None
+    year_to: int | None = None
+
+
+class SearchRequest(DomainModel):
+    query: NonEmptyStr = Field(max_length=2000)
+    scope: AccessScope
+    top_k: int = Field(default=10, ge=1, le=200)
+    filters: SearchFilters = SearchFilters()
+
+
+class ScoredChunk(DomainModel):
+    """A search hit. Scores from different sources are not comparable; ranks are."""
+
+    chunk: Chunk
+    score: float
+    rank: int = Field(ge=1)
+    source: RetrievalSource

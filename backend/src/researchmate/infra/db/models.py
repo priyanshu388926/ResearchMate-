@@ -1,0 +1,132 @@
+"""PostgreSQL schema: the source of truth. Redis and Neo4j can be rebuilt from it."""
+
+import uuid
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    MetaData,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy import text as sql
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from researchmate.domain.models import DocumentStatus, JobStatus, Visibility
+
+
+class Base(DeclarativeBase):
+    # Fixed names let Alembic refer to constraints in later migrations.
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+            "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
+    type_annotation_map = {datetime: DateTime(timezone=True)}  # noqa: RUF012
+
+
+def _one_of(column: str, values: type[StrEnum]) -> CheckConstraint:
+    allowed = ", ".join(f"'{value}'" for value in values)
+    return CheckConstraint(f"{column} IN ({allowed})", name=f"{column}_valid")
+
+
+class UserRow(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class DocumentRow(Base):
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "file_sha256"),
+        _one_of("visibility", Visibility),
+        _one_of("status", DocumentStatus),
+        CheckConstraint("file_sha256 ~ '^[0-9a-f]{64}$'", name="file_sha256_format"),
+        CheckConstraint("page_count >= 1", name="page_count_positive"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    file_sha256: Mapped[str] = mapped_column(String(64))
+    filename: Mapped[str] = mapped_column(String(255))
+    visibility: Mapped[str] = mapped_column(String(16), server_default=Visibility.PRIVATE)
+    status: Mapped[str] = mapped_column(String(16), server_default=DocumentStatus.PENDING)
+    # Bibliographic fields stay empty until extraction finds them; they are never guessed.
+    title: Mapped[str | None] = mapped_column(Text)
+    authors: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    year: Mapped[int | None]
+    doi: Mapped[str | None] = mapped_column(String(255))
+    page_count: Mapped[int | None]
+    extra: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=sql("'{}'::jsonb"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class DocumentGrantRow(Base):
+    """Read access given to a user who does not own the document."""
+
+    __tablename__ = "document_grants"
+    __table_args__ = (Index(None, "user_id"),)
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ChunkRow(Base):
+    __tablename__ = "chunks"
+    __table_args__ = (
+        UniqueConstraint("document_id", "chunker_fingerprint", "ordinal"),
+        CheckConstraint("ordinal >= 0", name="ordinal_not_negative"),
+        CheckConstraint("page_start >= 1 AND page_end >= page_start", name="pages_in_order"),
+        CheckConstraint("length(trim(text)) > 0", name="text_not_empty"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    chunker_fingerprint: Mapped[str] = mapped_column(String(64))
+    ordinal: Mapped[int]
+    text: Mapped[str] = mapped_column(Text)
+    page_start: Mapped[int]
+    page_end: Mapped[int]
+    section_path: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+
+
+class IngestionJobRow(Base):
+    """One processing attempt series. Failures stay here so the library can explain them."""
+
+    __tablename__ = "ingestion_jobs"
+    __table_args__ = (
+        _one_of("status", JobStatus),
+        CheckConstraint("attempts >= 0", name="attempts_not_negative"),
+        Index(None, "document_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    status: Mapped[str] = mapped_column(String(16), server_default=JobStatus.QUEUED)
+    stage: Mapped[str | None] = mapped_column(String(32))
+    attempts: Mapped[int] = mapped_column(server_default=sql("0"))
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]

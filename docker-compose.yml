@@ -1,0 +1,92 @@
+# Default: databases only, so models can run natively and use the Mac's GPU (docs/decisions.md, 5).
+# `--profile app` also runs migrations and the API in containers.
+name: researchmate
+
+services:
+  redis:
+    image: redis:8.12.2
+    # noeviction: Redis holds the search index and queue, so evicting keys under
+    # memory pressure would silently remove search results. Caches use TTLs instead.
+    command: >
+      redis-server --requirepass ${RM_REDIS_PASSWORD:?run make env}
+      --appendonly yes --maxmemory 1gb --maxmemory-policy noeviction
+    environment:
+      REDISCLI_AUTH: ${RM_REDIS_PASSWORD}
+    ports: ["127.0.0.1:${RM_REDIS_PORT:-6379}:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${RM_POSTGRES_DB:-researchmate}
+      POSTGRES_USER: ${RM_POSTGRES_USER:-researchmate}
+      POSTGRES_PASSWORD: ${RM_POSTGRES_PASSWORD:?run make env}
+    ports: ["127.0.0.1:${RM_POSTGRES_PORT:-5432}:5432"]
+    # PostgreSQL 18 images store data in a versioned directory below this path.
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: neo4j/${RM_NEO4J_PASSWORD:?run make env}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+      # Not NEO4J_*: the image would read that as a setting and refuse to start.
+      HEALTHCHECK_PASSWORD: ${RM_NEO4J_PASSWORD}
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes: ["neo4j-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$$HEALTHCHECK_PASSWORD\" 'RETURN 1' >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+
+  migrate:
+    profiles: [app]
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-env
+      RM_ENVIRONMENT: ${RM_ENVIRONMENT:-development}
+      RM_LOG_JSON: "true"
+      RM_POSTGRES_HOST: postgres
+      RM_POSTGRES_PORT: "5432"
+      RM_POSTGRES_DB: ${RM_POSTGRES_DB:-researchmate}
+      RM_POSTGRES_USER: ${RM_POSTGRES_USER:-researchmate}
+      RM_POSTGRES_PASSWORD: ${RM_POSTGRES_PASSWORD}
+      RM_REDIS_HOST: redis
+      RM_REDIS_PORT: "6379"
+      RM_REDIS_PASSWORD: ${RM_REDIS_PASSWORD}
+      RM_NEO4J_URI: bolt://neo4j:7687
+      RM_NEO4J_USER: neo4j
+      RM_NEO4J_PASSWORD: ${RM_NEO4J_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    profiles: [app]
+    build: ./backend
+    environment: *app-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      neo4j: { condition: service_healthy }
+
+volumes:
+  redis-data:
+  postgres-data:
+  neo4j-data:
