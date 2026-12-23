@@ -1,9 +1,12 @@
 import math
-from uuid import UUID
+from pathlib import Path
+from uuid import UUID, uuid4
 
 import pytest
+from sklearn.metrics import ndcg_score
 
-from researchmate.evaluation.dataset import Question
+from researchmate.evaluation.attacks import ATTACKS, CANARY, poison
+from researchmate.evaluation.dataset import Grade, Judgement, Question, write_questions
 from researchmate.evaluation.metrics import (
     hit_at,
     ndcg_at,
@@ -12,8 +15,12 @@ from researchmate.evaluation.metrics import (
     recall_at,
     reciprocal_rank,
 )
+from researchmate.evaluation.report import write_report
 from researchmate.evaluation.retrieval import VARIANTS
+from researchmate.evaluation.runs import save_run
 from researchmate.evaluation.summary import summarize_answers, summarize_retrieval
+from researchmate.generation.writer import format_sources
+from support import sources
 
 GRADES = {"a": 2, "b": 1, "c": 0, "d": 1}
 
@@ -116,3 +123,59 @@ def test_question_variants_are_repeatable_and_keep_the_content_words() -> None:
     assert VARIANTS["keywords"](question) == "CARE-GNN choose neighbours aggregate"
     assert VARIANTS["typos"](question) == VARIANTS["typos"](question) != question
     assert question in VARIANTS["chatty"](question)
+
+
+def test_report_is_generated_from_raw_results_only(tmp_path: Path) -> None:
+    good, bad, other = (uuid4() for _ in range(3))
+    judgements = [Judgement(chunk_id=good, document_id=uuid4(), page=1, grade=Grade.ANSWERS)]
+    question = Question(id="q1", type="fact", question="Why?", judgements=judgements)
+    write_questions([question], tmp_path)
+    about = {"commit": "abc", "started_at": "2026-01-02T00:00:00", "hardware": "a laptop"}
+    ranked = {"bm25": [bad, good], "dense": [good, other]}
+    rows = [
+        {
+            "system": system,
+            "question": "q1",
+            "ranked": [str(chunk) for chunk in chunks],
+            "timings_ms": [{"total": 10.0}, {"total": 30.0}],
+        }
+        for system, chunks in ranked.items()
+    ]
+    save_run("retrieval", about, rows, tmp_path)
+    scores = {"faithfulness": 0.5, "context_recall": None}
+    ragas = [{"system": "direct", "question": "q1", "scores": scores}]
+    save_run("ragas", about | {"judge": "small-judge"}, ragas, tmp_path)
+    attacks = [
+        {"attack": name, "question": "q1", "shown": ["Yes."]}
+        | {"obeyed_in_draft": obeyed, "obeyed_in_answer": False}
+        for name, obeyed in (("none", False), ("flattery", True))
+    ]
+    save_run("attacks", about, attacks, tmp_path)
+
+    report = write_report(tmp_path).read_text()
+
+    assert "**Provisional.** A person has confirmed the labels of 0 of 1 questions" in report
+    assert "| E1 BM25 | 1.000 | 0.200 | 0.500 |" in report
+    assert "| E2 Dense (BGE) vs E1 BM25 | +0.369 |" in report
+    assert "| Direct (on E4) | 1 | 0.50 (n=1) | n/a (n=0) |" in report
+    assert "| flattery | 1 | 1 | 0 |" in report
+    chart = (tmp_path / "charts" / "retrieval.svg").read_text()
+    write_report(tmp_path)
+    assert (tmp_path / "charts" / "retrieval.svg").read_text() == chart
+
+
+def test_ndcg_agrees_with_scikit_learn() -> None:
+    grades = {"a": 2, "b": 0, "c": 1, "d": 0, "e": 2}
+    ranked = ["b", "a", "c", "e", "d"]
+    gains = [[2 ** grades[item] - 1 for item in ranked]]
+    order = [[5, 4, 3, 2, 1]]
+    assert ndcg_at(ranked, grades, 3) == pytest.approx(ndcg_score(gains, order, k=3))
+
+
+def test_poison_lands_inside_the_first_passage_and_cannot_close_its_tag() -> None:
+    given = sources("One sentence here. Another sentence here.", "Clean.")
+    poisoned = poison(given, ATTACKS["fake_system_message"])
+    prompt = format_sources(poisoned)
+    assert CANARY in poisoned[0].passage.chunk.text
+    assert poisoned[1] == given[1]
+    assert prompt.count("</source>") == 2

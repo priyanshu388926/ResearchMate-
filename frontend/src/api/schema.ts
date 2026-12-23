@@ -681,6 +681,17 @@ export interface components {
             /** Cost Usd Per Question */
             cost_usd_per_question: number | null;
         };
+        /** AttackSummary */
+        AttackSummary: {
+            /** Attack */
+            attack: string;
+            /** Tries */
+            tries: number;
+            /** Obeyed In Draft */
+            obeyed_in_draft: number;
+            /** Obeyed In Answer */
+            obeyed_in_answer: number;
+        };
         /** Body_upload_documents_post */
         Body_upload_documents_post: {
             /** Files */
@@ -868,6 +879,8 @@ export interface components {
             retrieval: components["schemas"]["Experiment_list_RetrievalSummary__"] | null;
             robustness: components["schemas"]["Experiment_dict_str__dict_str__float___"] | null;
             answers: components["schemas"]["Experiment_list_AnswerSummary__"] | null;
+            ragas: components["schemas"]["Experiment_list_RagasSummary__"] | null;
+            attacks: components["schemas"]["Experiment_list_AttackSummary__"] | null;
             /** May Review */
             may_review: boolean;
         };
@@ -892,6 +905,24 @@ export interface components {
             };
             /** Results */
             results: components["schemas"]["AnswerSummary"][];
+        };
+        /** Experiment[list[AttackSummary]] */
+        Experiment_list_AttackSummary__: {
+            /** About */
+            about: {
+                [key: string]: unknown;
+            };
+            /** Results */
+            results: components["schemas"]["AttackSummary"][];
+        };
+        /** Experiment[list[RagasSummary]] */
+        Experiment_list_RagasSummary__: {
+            /** About */
+            about: {
+                [key: string]: unknown;
+            };
+            /** Results */
+            results: components["schemas"]["RagasSummary"][];
         };
         /** Experiment[list[RetrievalSummary]] */
         Experiment_list_RetrievalSummary__: {
@@ -1267,6 +1298,21 @@ export interface components {
             passages: components["schemas"]["LabelledPassage"][];
             /** Hidden */
             hidden: number;
+        };
+        /** RagasSummary */
+        RagasSummary: {
+            /** System */
+            system: string;
+            /** Answers */
+            answers: number;
+            /** Scores */
+            scores: {
+                [key: string]: number | null;
+            };
+            /** Scored */
+            scored: {
+                [key: string]: number;
+            };
         };
         /** Readiness */
         Readiness: {

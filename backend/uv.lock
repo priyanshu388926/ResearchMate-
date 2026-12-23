@@ -2432,10 +2432,8 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-agents = [
-    { name = "langgraph" },
-]
 eval = [
+    { name = "matplotlib" },
     { name = "pandas" },
     { name = "ragas" },
     { name = "scikit-learn" },
@@ -2454,11 +2452,6 @@ dev = [
     { name = "reportlab" },
     { name = "ruff" },
 ]
-eval = [
-    { name = "matplotlib" },
-    { name = "pandas" },
-    { name = "ragas" },
-]
 
 [package.metadata]
 requires-dist = [
@@ -2469,7 +2462,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.168" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "langgraph", specifier = ">=1.3.6" },
-    { name = "langgraph", marker = "extra == 'agents'", specifier = ">=1.3" },
+    { name = "matplotlib", marker = "extra == 'eval'", specifier = ">=3.10" },
     { name = "neo4j", specifier = ">=6.4" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "pandas", marker = "extra == 'eval'", specifier = ">=2.3" },
@@ -2490,7 +2483,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'ml'", specifier = ">=5.27" },
     { name = "uvicorn", specifier = ">=0.35" },
 ]
-provides-extras = ["ml", "agents", "eval"]
+provides-extras = ["ml", "eval"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2499,11 +2492,6 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.2" },
     { name = "reportlab", specifier = ">=4.4" },
     { name = "ruff", specifier = ">=0.14" },
-]
-eval = [
-    { name = "matplotlib", specifier = ">=3.11.2" },
-    { name = "pandas", specifier = ">=3.1.2" },
-    { name = "ragas", specifier = ">=0.4.4" },
 ]
 
 [[package]]

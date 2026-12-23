@@ -54,6 +54,7 @@ class Services:
     documents: DocumentService
     pipeline: IngestionPipeline
     retrieval: RetrievalPipeline
+    model: LanguageModel
     writer: AnswerWriter
     research: ResearchService
     reviews: ReviewService
@@ -181,6 +182,7 @@ async def open_services(
                     index=index,
                 ),
                 retrieval=retrieval,
+                model=model,
                 writer=writer,
                 research=research,
                 reviews=reviews,

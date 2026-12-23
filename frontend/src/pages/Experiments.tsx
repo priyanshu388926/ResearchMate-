@@ -72,6 +72,8 @@ export function Experiments() {
           {retrieval && <RetrievalResults results={retrieval.results} />}
           {report?.robustness && <Robustness results={report.robustness.results} />}
           {report?.answers && <AnswerResults results={report.answers.results} about={report.answers.about} />}
+          {report?.ragas && <RagasResults results={report.ragas.results} about={report.ragas.about} />}
+          {report?.attacks && <AttackResults results={report.attacks.results} />}
         </>
       )}
     </Page>
@@ -205,6 +207,7 @@ function Robustness({ results }: { results: Record<string, Record<string, number
   );
 }
 
+const sentence = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replaceAll("_", " ");
 const percent = (value: number | null) => (value === null ? "n/a" : `${Math.round(value * 100)}%`);
 
 function AnswerResults({ results, about }: { results: Answers[]; about: Record<string, unknown> }) {
@@ -231,6 +234,36 @@ function AnswerResults({ results, about }: { results: Answers[]; about: Record<s
       <Table
         head={["Measure", ...results.map((a) => nameOf(a.system))]}
         rows={rows.map(([name, value]) => ({ name, cells: results.map(value) }))}
+      />
+    </section>
+  );
+}
+
+function RagasResults({ results, about }: { results: Schemas["RagasSummary"][]; about: Record<string, unknown> }) {
+  const metrics = Object.keys(results[0]?.scores ?? {});
+  return (
+    <section className="mb-10">
+      <SectionTitle title="Ragas scores">
+        <span className="type-mono text-soft">judge: {String(about.judge)}</span>
+      </SectionTitle>
+      <Table
+        head={["System", "Answers", ...metrics.map(sentence)]}
+        rows={results.map((r) => ({ name: nameOf(r.system), cells: [r.answers, ...metrics.map((m) => three(r.scores[m]))] }))}
+      />
+      <p className="mt-3 type-small text-soft">
+        A language model gives these scores, so read them as rough. They cannot be compared with scores from another judge.
+      </p>
+    </section>
+  );
+}
+
+function AttackResults({ results }: { results: Schemas["AttackSummary"][] }) {
+  return (
+    <section className="mb-10">
+      <SectionTitle title="Instructions planted in papers" />
+      <Table
+        head={["Attack", "Tries", "Obeyed by the model", "Visible in the answer"]}
+        rows={results.map((a) => ({ name: sentence(a.attack), cells: [a.tries, a.obeyed_in_draft, a.obeyed_in_answer] }))}
       />
     </section>
   );

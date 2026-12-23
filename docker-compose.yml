@@ -1,5 +1,5 @@
 # Default: databases only, so models can run natively and use the Mac's GPU (docs/decisions.md, 5).
-# `--profile app` also runs migrations and the API in containers.
+# `--profile app` also runs migrations, the API, the worker and the web interface in containers.
 name: researchmate
 
 services:
@@ -57,36 +57,76 @@ services:
 
   migrate:
     profiles: [app]
+    image: researchmate-backend
     build: ./backend
     command: ["alembic", "upgrade", "head"]
+    # Every RM_ setting comes from .env. Only the addresses differ inside Docker.
+    env_file: .env
     environment: &app-env
-      RM_ENVIRONMENT: ${RM_ENVIRONMENT:-development}
       RM_LOG_JSON: "true"
       RM_POSTGRES_HOST: postgres
       RM_POSTGRES_PORT: "5432"
-      RM_POSTGRES_DB: ${RM_POSTGRES_DB:-researchmate}
-      RM_POSTGRES_USER: ${RM_POSTGRES_USER:-researchmate}
-      RM_POSTGRES_PASSWORD: ${RM_POSTGRES_PASSWORD}
       RM_REDIS_HOST: redis
       RM_REDIS_PORT: "6379"
-      RM_REDIS_PASSWORD: ${RM_REDIS_PASSWORD}
       RM_NEO4J_URI: bolt://neo4j:7687
-      RM_NEO4J_USER: neo4j
-      RM_NEO4J_PASSWORD: ${RM_NEO4J_PASSWORD}
+      # A model server such as Ollama on this computer, unless .env names another.
+      RM_LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     depends_on:
       postgres: { condition: service_healthy }
 
   api:
     profiles: [app]
-    build: ./backend
+    image: researchmate-backend
+    env_file: .env
     environment: *app-env
+    extra_hosts: &app-hosts ["host.docker.internal:host-gateway"]
     ports: ["127.0.0.1:8000:8000"]
-    depends_on:
+    volumes: &app-volumes
+      - paper-files:/data
+      - models:/models
+      - ./evaluation:/evaluation
+      - ./corpus:/corpus:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+    depends_on: &app-needs
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
       neo4j: { condition: service_healthy }
+
+  worker:
+    profiles: [app]
+    image: researchmate-backend
+    command: ["python", "-m", "researchmate.ingestion.worker"]
+    env_file: .env
+    environment: *app-env
+    extra_hosts: *app-hosts
+    volumes: *app-volumes
+    restart: unless-stopped
+    # Finishes or hands back the current job before it stops.
+    stop_grace_period: 30s
+    depends_on: *app-needs
+
+  web:
+    profiles: [app]
+    image: researchmate-web
+    build: ./frontend
+    ports: ["127.0.0.1:3000:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    depends_on:
+      api: { condition: service_healthy }
 
 volumes:
   redis-data:
   postgres-data:
   neo4j-data:
+  paper-files:
+  models:

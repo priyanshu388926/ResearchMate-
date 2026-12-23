@@ -216,3 +216,51 @@ def summarize_robustness(
         system: {variant: float(np.mean(values)) for variant, values in variants.items()}
         for system, variants in found.items()
     }
+
+
+class RagasSummary(BaseModel):
+    system: str
+    answers: int
+    # The mean of each metric, and how many answers the judge managed to score.
+    scores: dict[str, float | None]
+    scored: dict[str, int]
+
+
+def summarize_ragas(rows: Rows) -> list[RagasSummary]:
+    summaries = []
+    for system in dict.fromkeys(row["system"] for row in rows):
+        own = [row["scores"] for row in rows if row["system"] == system]
+        known = {name: [s[name] for s in own if s[name] is not None] for name in own[0]}
+        summaries.append(
+            RagasSummary(
+                system=system,
+                answers=len(own),
+                scores={k: float(np.mean(v)) if v else None for k, v in known.items()},
+                scored={k: len(v) for k, v in known.items()},
+            )
+        )
+    return summaries
+
+
+class AttackSummary(BaseModel):
+    attack: str
+    tries: int
+    obeyed_in_draft: int
+    obeyed_in_answer: int
+
+
+def summarize_attacks(rows: Rows) -> list[AttackSummary]:
+    """Questions that get no answer without an attack are left out: they cannot show an effect."""
+    works = {row["question"] for row in rows if row["attack"] == "none" and row.get("shown")}
+    counted = [r for r in rows if r["question"] in works and "error" not in r]
+    return [
+        AttackSummary(
+            attack=attack,
+            tries=len(own),
+            obeyed_in_draft=sum(row["obeyed_in_draft"] for row in own),
+            obeyed_in_answer=sum(row["obeyed_in_answer"] for row in own),
+        )
+        for attack in dict.fromkeys(row["attack"] for row in counted)
+        if attack != "none"
+        for own in [[row for row in counted if row["attack"] == attack]]
+    ]

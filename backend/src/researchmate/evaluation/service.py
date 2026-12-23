@@ -17,8 +17,12 @@ from researchmate.evaluation.dataset import write_questions as save_questions
 from researchmate.evaluation.runs import load_run
 from researchmate.evaluation.summary import (
     AnswerSummary,
+    AttackSummary,
+    RagasSummary,
     RetrievalSummary,
     summarize_answers,
+    summarize_attacks,
+    summarize_ragas,
     summarize_retrieval,
     summarize_robustness,
 )
@@ -41,6 +45,10 @@ class EvaluationReport(BaseModel):
     # NDCG@5 for each system and each way of rewording the questions.
     robustness: Experiment[dict[str, dict[str, float]]] | None
     answers: Experiment[list[AnswerSummary]] | None
+    # Scores by a language model as judge. Only comparable between runs with the same judge.
+    ragas: Experiment[list[RagasSummary]] | None
+    # Instructions planted in a paper: how often the model and the final answer obeyed them.
+    attacks: Experiment[list[AttackSummary]] | None
 
 
 class QuestionSummary(BaseModel):
@@ -89,6 +97,40 @@ def _summary(question: Question) -> QuestionSummary:
     )
 
 
+def _read(folder: Path) -> list[Question]:
+    try:
+        return read_questions(folder)
+    except FileNotFoundError:
+        return []
+
+
+def build_report(folder: Path) -> EvaluationReport:
+    questions = _read(folder)
+
+    def load(name: str) -> tuple[dict[str, Any], list[dict[str, Any]]] | None:
+        try:
+            return load_run(name, folder)
+        except FileNotFoundError:
+            return None
+
+    retrieval, robustness, answers = map(load, ("retrieval", "robustness", "answers"))
+    ragas, attacks = map(load, ("ragas", "attacks"))
+    return EvaluationReport(
+        questions=len(questions),
+        unanswerable=sum(not question.is_answerable for question in questions),
+        labels=sum(len(question.judgements) for question in questions),
+        reviewed=sum(question.reviewed_by is not None for question in questions),
+        retrieval=retrieval
+        and Experiment(about=retrieval[0], results=summarize_retrieval(questions, *retrieval)),
+        robustness=robustness
+        and Experiment(about=robustness[0], results=summarize_robustness(questions, robustness[1])),
+        answers=answers
+        and Experiment(about=answers[0], results=summarize_answers(questions, answers[1])),
+        ragas=ragas and Experiment(about=ragas[0], results=summarize_ragas(ragas[1])),
+        attacks=attacks and Experiment(about=attacks[0], results=summarize_attacks(attacks[1])),
+    )
+
+
 class EvaluationService:
     def __init__(self, engine: AsyncEngine, documents: DocumentService, folder: Path) -> None:
         self._engine = engine
@@ -97,41 +139,13 @@ class EvaluationService:
         self._writing = asyncio.Lock()
 
     def report(self) -> EvaluationReport:
-        questions = self._questions()
-
-        def load(name: str) -> tuple[dict[str, Any], list[dict[str, Any]]] | None:
-            try:
-                return load_run(name, self._folder)
-            except FileNotFoundError:
-                return None
-
-        retrieval, robustness, answers = map(load, ("retrieval", "robustness", "answers"))
-        return EvaluationReport(
-            questions=len(questions),
-            unanswerable=sum(not question.is_answerable for question in questions),
-            labels=sum(len(question.judgements) for question in questions),
-            reviewed=sum(question.reviewed_by is not None for question in questions),
-            retrieval=retrieval
-            and Experiment(about=retrieval[0], results=summarize_retrieval(questions, *retrieval)),
-            robustness=robustness
-            and Experiment(
-                about=robustness[0], results=summarize_robustness(questions, robustness[1])
-            ),
-            answers=answers
-            and Experiment(about=answers[0], results=summarize_answers(questions, answers[1])),
-        )
-
-    def _questions(self) -> list[Question]:
-        try:
-            return read_questions(self._folder)
-        except FileNotFoundError:
-            return []
+        return build_report(self._folder)
 
     def questions(self) -> list[QuestionSummary]:
-        return [_summary(question) for question in self._questions()]
+        return [_summary(question) for question in _read(self._folder)]
 
     async def question(self, user_id: UUID, question_id: str) -> QuestionView:
-        question = next((q for q in self._questions() if q.id == question_id), None)
+        question = next((q for q in _read(self._folder) if q.id == question_id), None)
         if question is None:
             raise NotFoundError("No such question.")
         used = {judgement.document_id for judgement in question.judgements}
@@ -170,7 +184,7 @@ class EvaluationService:
     ) -> QuestionView:
         """Confirm a question's labels under the reviewer's name."""
         async with self._writing:
-            questions = self._questions()
+            questions = _read(self._folder)
             place = next((i for i, q in enumerate(questions) if q.id == question_id), None)
             if place is None:
                 raise NotFoundError("No such question.")

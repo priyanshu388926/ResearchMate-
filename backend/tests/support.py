@@ -23,8 +23,11 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from researchmate.core.config import Settings, get_settings
+from researchmate.documents.service import PaperSummary
+from researchmate.domain.models import Chunk, RetrievalSource, ScoredChunk
 from researchmate.generation.entailment import Verdict
 from researchmate.generation.llm import Usage
+from researchmate.generation.writer import Source, number_sources
 from researchmate.ingestion.worker import Worker
 
 BACKEND = Path(__file__).parents[1]
@@ -126,6 +129,27 @@ def run_alembic(*arguments: str, database: str) -> None:
         check=True,
         env={**os.environ, "RM_POSTGRES_DB": database},
     )
+
+
+def sources(*texts: str) -> list[Source]:
+    papers, passages = {}, []
+    for rank, passage in enumerate(texts, start=1):
+        document_id = uuid.uuid4()
+        papers[document_id] = PaperSummary(
+            id=document_id, title="Forests", filename="f.pdf", authors=["A. Author"], year=2021
+        )
+        chunk = Chunk(
+            id=uuid.uuid4(),
+            document_id=document_id,
+            ordinal=0,
+            text=passage,
+            page_start=4,
+            page_end=5,
+        )
+        passages.append(
+            ScoredChunk(chunk=chunk, score=1, rank=rank, source=RetrievalSource.RERANKED)
+        )
+    return number_sources(passages, papers)
 
 
 YES = Verdict(supports=0.95, contradicts=0.01)

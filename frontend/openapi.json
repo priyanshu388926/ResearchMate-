@@ -2066,6 +2066,34 @@
     ],
     "title": "AnswerSummary"
    },
+   "AttackSummary": {
+    "properties": {
+     "attack": {
+      "type": "string",
+      "title": "Attack"
+     },
+     "tries": {
+      "type": "integer",
+      "title": "Tries"
+     },
+     "obeyed_in_draft": {
+      "type": "integer",
+      "title": "Obeyed In Draft"
+     },
+     "obeyed_in_answer": {
+      "type": "integer",
+      "title": "Obeyed In Answer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "attack",
+     "tries",
+     "obeyed_in_draft",
+     "obeyed_in_answer"
+    ],
+    "title": "AttackSummary"
+   },
    "Body_upload_documents_post": {
     "properties": {
      "files": {
@@ -2666,6 +2694,26 @@
        }
       ]
      },
+     "ragas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Experiment_list_RagasSummary__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "attacks": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Experiment_list_AttackSummary__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "may_review": {
       "type": "boolean",
       "title": "May Review"
@@ -2680,6 +2728,8 @@
      "retrieval",
      "robustness",
      "answers",
+     "ragas",
+     "attacks",
      "may_review"
     ],
     "title": "EvaluationView"
@@ -2730,6 +2780,50 @@
      "results"
     ],
     "title": "Experiment[list[AnswerSummary]]"
+   },
+   "Experiment_list_AttackSummary__": {
+    "properties": {
+     "about": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "About"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/AttackSummary"
+      },
+      "type": "array",
+      "title": "Results"
+     }
+    },
+    "type": "object",
+    "required": [
+     "about",
+     "results"
+    ],
+    "title": "Experiment[list[AttackSummary]]"
+   },
+   "Experiment_list_RagasSummary__": {
+    "properties": {
+     "about": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "About"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/RagasSummary"
+      },
+      "type": "array",
+      "title": "Results"
+     }
+    },
+    "type": "object",
+    "required": [
+     "about",
+     "results"
+    ],
+    "title": "Experiment[list[RagasSummary]]"
    },
    "Experiment_list_RetrievalSummary__": {
     "properties": {
@@ -3726,6 +3820,47 @@
      "hidden"
     ],
     "title": "QuestionView"
+   },
+   "RagasSummary": {
+    "properties": {
+     "system": {
+      "type": "string",
+      "title": "System"
+     },
+     "answers": {
+      "type": "integer",
+      "title": "Answers"
+     },
+     "scores": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Scores"
+     },
+     "scored": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Scored"
+     }
+    },
+    "type": "object",
+    "required": [
+     "system",
+     "answers",
+     "scores",
+     "scored"
+    ],
+    "title": "RagasSummary"
    },
    "Readiness": {
     "properties": {

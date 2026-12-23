@@ -1,39 +1,20 @@
 from collections.abc import Sequence
 from typing import Any
-from uuid import uuid4
 
 import pytest
 
-from researchmate.documents.service import PaperSummary
-from researchmate.domain.models import Chunk, RetrievalSource, ScoredChunk
 from researchmate.generation.answers import AnswerStatus, CitationCheck
 from researchmate.generation.entailment import Verdict
 from researchmate.generation.llm import Usage
 from researchmate.generation.service import decide
 from researchmate.generation.verifier import CitationVerifier, quote_position
-from researchmate.generation.writer import Draft, Source, format_sources, number_sources
-from support import YES, FixedJudge
+from researchmate.generation.writer import Draft, format_sources
+from support import YES, FixedJudge, sources
 
 PASSAGE = (
     "The random forest reached a recall of 0.810 on the European card data-\nset. "
     "It was “trained” on 284,807 transactions, and SMOTE did not help."
 )
-
-
-def sources(*texts: str) -> list[Source]:
-    papers, passages = {}, []
-    for rank, text in enumerate(texts, start=1):
-        document_id = uuid4()
-        papers[document_id] = PaperSummary(
-            id=document_id, title="Forests", filename="f.pdf", authors=["A. Author"], year=2021
-        )
-        chunk = Chunk(
-            id=uuid4(), document_id=document_id, ordinal=0, text=text, page_start=4, page_end=5
-        )
-        passages.append(
-            ScoredChunk(chunk=chunk, score=1, rank=rank, source=RetrievalSource.RERANKED)
-        )
-    return number_sources(passages, papers)
 
 
 def draft(text: str, *citations: tuple[int, str], kind: str = "source") -> Draft:

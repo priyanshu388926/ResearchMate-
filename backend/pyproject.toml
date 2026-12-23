@@ -26,20 +26,13 @@ dependencies = [
     "langgraph>=1.3.6",
 ]
 
-# Declared now so the lock file proves the whole stack resolves together.
-# Installed only from the phase that needs them.
+# `ml` runs the local models. `eval` scores answers with Ragas and draws the report.
 [project.optional-dependencies]
 ml = ["sentence-transformers>=6.3", "torch>=2.16", "transformers>=5.27"]
-agents = ["langgraph>=1.3"]
-eval = ["pandas>=2.3", "ragas>=0.4.4", "scikit-learn>=1.7"]
+eval = ["matplotlib>=3.10", "pandas>=2.3", "ragas>=0.4.4", "scikit-learn>=1.7"]
 
 [dependency-groups]
 dev = ["mypy>=1.18", "pytest>=8.4", "pytest-asyncio>=1.2", "reportlab>=4.4", "ruff>=0.14"]
-eval = [
-    "matplotlib>=3.11.2",
-    "pandas>=3.1.2",
-    "ragas>=0.4.4",
-]
 
 [build-system]
 requires = ["hatchling"]
@@ -79,5 +72,5 @@ mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["pypdfium2.*", "sentence_transformers.*", "scipy.*", "snowballstemmer.*"]
+module = ["pypdfium2.*", "sentence_transformers.*", "scipy.*", "snowballstemmer.*", "ragas.*", "pandas.*", "sklearn.*"]
 ignore_missing_imports = true
