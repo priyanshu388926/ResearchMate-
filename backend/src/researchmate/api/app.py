@@ -7,7 +7,16 @@ from fastapi import FastAPI
 
 from researchmate.api.errors import register_error_handlers
 from researchmate.api.middleware import RequestContextMiddleware
-from researchmate.api.routes import auth, documents, graph, health, research, search
+from researchmate.api.routes import (
+    auth,
+    documents,
+    graph,
+    health,
+    research,
+    reviews,
+    search,
+    workspace,
+)
 from researchmate.bootstrap import open_services
 from researchmate.core.config import Settings, get_settings
 from researchmate.core.logging import configure_logging
@@ -39,6 +48,6 @@ def create_app(
     app.state.settings = settings
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
-    for module in (health, auth, documents, search, research, graph):
+    for module in (health, auth, documents, search, research, graph, workspace, reviews):
         app.include_router(module.router)
     return app

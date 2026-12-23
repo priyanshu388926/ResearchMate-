@@ -11,3 +11,4 @@ dist/
 data/
 experiments/runs/
 .DS_Store
+evaluation/*.local.jsonl

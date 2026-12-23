@@ -25,6 +25,7 @@ from researchmate.research.cache import AnswerCache
 from researchmate.research.memory import RememberedTurn, SessionMemory, shorten
 from researchmate.research.models import (
     Mode,
+    OnStep,
     ResearchResult,
     ResearchSettings,
     ResearchTask,
@@ -124,6 +125,10 @@ class ResearchService:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         return await self.get(user_id, run_id)
+
+    async def run_once(self, task: ResearchTask, on_step: OnStep) -> ResearchResult:
+        """Run a workflow without the cache, memory or saving. For experiments."""
+        return await self._workflows[task.settings.mode].run(task, on_step)
 
     async def close(self) -> None:
         """Stop unfinished runs and mark them as failed."""

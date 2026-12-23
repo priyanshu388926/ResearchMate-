@@ -183,6 +183,12 @@ class ScriptedModel:
             if isinstance(call, Exception):
                 raise call
             return schema.model_validate(call), usage
+        if schema.__name__ == "Outline":
+            sections = [
+                {"heading": "How common fraud is", "question": "How rare is card fraud?"},
+                {"heading": "Detection quality", "question": "What recall does the forest reach?"},
+            ]
+            return schema.model_validate({"sections": sections}), usage
         if schema.__name__ == "PaperReading":
             return schema.model_validate(self.reading), usage
         reply: dict[str, Any] | Exception = (

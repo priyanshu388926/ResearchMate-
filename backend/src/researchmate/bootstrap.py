@@ -34,6 +34,8 @@ from researchmate.research.service import ResearchService
 from researchmate.retrieval.local_bm25 import LocalBM25Retriever
 from researchmate.retrieval.pipeline import RetrievalPipeline
 from researchmate.retrieval.redis_search import DenseRetriever, RedisBM25Retriever
+from researchmate.reviews.service import ReviewService
+from researchmate.workspace.service import WorkspaceService
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,8 @@ class Services:
     retrieval: RetrievalPipeline
     writer: AnswerWriter
     research: ResearchService
+    reviews: ReviewService
+    workspace: WorkspaceService
 
 
 @asynccontextmanager
@@ -145,6 +149,7 @@ async def open_services(
             ),
             settings,
         )
+        reviews = ReviewService(resources.engine, documents, research, model, verifier, settings)
         try:
             yield Services(
                 settings=settings,
@@ -176,6 +181,9 @@ async def open_services(
                 retrieval=retrieval,
                 writer=writer,
                 research=research,
+                reviews=reviews,
+                workspace=WorkspaceService(resources.engine, documents),
             )
         finally:
+            await reviews.close()
             await research.close()
