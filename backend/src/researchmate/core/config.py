@@ -102,6 +102,11 @@ class Settings(BaseSettings):
     semantic_cache_threshold: float = Field(default=0.96, ge=0.5, le=1)
     session_memory_hours: float = Field(default=24, gt=0)
 
+    # Questions, labels and experiment results.
+    evaluation_dir: Path = _REPO_ENV_FILE.parent / "evaluation"
+    # Accounts that may change the evaluation labels and start experiments, as a JSON list.
+    evaluation_reviewers: frozenset[str] = frozenset()
+
     job_max_attempts: int = Field(default=3, ge=1)
     # A job whose worker has been silent this long is given to another worker.
     job_reclaim_seconds: float = Field(default=60, gt=0)

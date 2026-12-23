@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from researchmate.core.config import Settings
 from researchmate.documents.service import DocumentService
 from researchmate.domain.ports import LocalEmbedder, Reranker
+from researchmate.evaluation.service import EvaluationService
 from researchmate.generation.entailment import NLIJudge, SupportJudge
 from researchmate.generation.llm import LanguageModel, create_language_model
 from researchmate.generation.service import AnswerWriter
@@ -57,6 +58,7 @@ class Services:
     research: ResearchService
     reviews: ReviewService
     workspace: WorkspaceService
+    evaluation: EvaluationService
 
 
 @asynccontextmanager
@@ -183,6 +185,7 @@ async def open_services(
                 research=research,
                 reviews=reviews,
                 workspace=WorkspaceService(resources.engine, documents),
+                evaluation=EvaluationService(resources.engine, documents, settings.evaluation_dir),
             )
         finally:
             await reviews.close()

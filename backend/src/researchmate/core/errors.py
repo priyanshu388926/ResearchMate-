@@ -24,6 +24,11 @@ class UnauthorizedError(ResearchMateError):
     status_code = 401
 
 
+class ForbiddenError(ResearchMateError):
+    code = "forbidden"
+    status_code = 403
+
+
 class TooManyRequestsError(ResearchMateError):
     code = "too_many_requests"
     status_code = 429

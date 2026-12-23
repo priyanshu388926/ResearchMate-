@@ -10,6 +10,7 @@ from researchmate.api.middleware import RequestContextMiddleware
 from researchmate.api.routes import (
     auth,
     documents,
+    evaluation,
     graph,
     health,
     research,
@@ -48,6 +49,16 @@ def create_app(
     app.state.settings = settings
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
-    for module in (health, auth, documents, search, research, graph, workspace, reviews):
+    for module in (
+        health,
+        auth,
+        documents,
+        search,
+        research,
+        graph,
+        workspace,
+        reviews,
+        evaluation,
+    ):
         app.include_router(module.router)
     return app

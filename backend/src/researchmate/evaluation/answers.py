@@ -27,13 +27,15 @@ async def run_answers(
     services: Services, *, only: list[str] | None = None, resume: bool = False
 ) -> None:
     """Results are saved after every question, so a long run can be stopped and resumed."""
-    questions = [q for q in read_questions() if only is None or q.id in only]
+    folder = services.settings.evaluation_dir
+    questions = [q for q in read_questions(folder) if only is None or q.id in only]
     about = describe(
-        services,
+        services.settings,
+        index=services.index.name,
         language_model=services.settings.llm_model,
         systems={name: list(system) for name, system in SYSTEMS.items()},
     )
-    rows: list[dict[str, Any]] = load_run("answers")[1] if resume else []
+    rows: list[dict[str, Any]] = load_run("answers", folder)[1] if resume else []
     done = {(row["system"], row["question"]) for row in rows if "error" not in row}
     rows = [row for row in rows if (row["system"], row["question"]) in done]
     for question in questions:
@@ -73,7 +75,7 @@ async def run_answers(
             row["seconds"] = round(time.perf_counter() - started, 2)
             row["steps"] = [step.model_dump(mode="json") for step in steps]
             rows.append(row)
-            save_run("answers", about, rows)
+            save_run("answers", about, rows, folder)
             log.info("question_answered", system=name, question_id=question.id, s=row["seconds"])
 
 

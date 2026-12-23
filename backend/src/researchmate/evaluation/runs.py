@@ -4,17 +4,21 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from researchmate.bootstrap import Services
+from researchmate.core.config import Settings
 from researchmate.evaluation.dataset import EVALUATION, REPOSITORY
 
 
-def _commit() -> str:
+def _commit() -> str | None:
+    if shutil.which("git") is None:
+        return None
+
     def git(*arguments: str) -> str:
         return subprocess.run(  # noqa: S603
             ["git", *arguments],  # noqa: S607
@@ -24,20 +28,18 @@ def _commit() -> str:
             check=False,
         ).stdout.strip()
 
-    return git("rev-parse", "--short", "HEAD") + (
-        "+changes" if git("status", "--porcelain", "--", "backend/src") else ""
-    )
+    commit = git("rev-parse", "--short", "HEAD")
+    changed = git("status", "--porcelain", "--", "backend/src")
+    return (commit + ("+changes" if changed else "")) or None
 
 
-def describe(services: Services, **extra: Any) -> dict[str, Any]:
+def describe(settings: Settings, **extra: Any) -> dict[str, Any]:
     """Enough to explain a difference between two runs."""
-    settings = services.settings
-    questions = (EVALUATION / "questions.json").read_bytes()
+    questions = (settings.evaluation_dir / "questions.json").read_bytes()
     return {
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": _commit(),
         "questions_sha256": hashlib.sha256(questions).hexdigest(),
-        "index": services.index.name,
         "embedding_model": settings.embedding_model,
         "reranker_model": settings.reranker_model,
         "entailment_model": settings.entailment_model,
@@ -48,9 +50,14 @@ def describe(services: Services, **extra: Any) -> dict[str, Any]:
     }
 
 
-def save_run(name: str, about: dict[str, Any], rows: Iterable[dict[str, Any]]) -> Path:
+def save_run(
+    name: str,
+    about: dict[str, Any],
+    rows: Iterable[dict[str, Any]],
+    evaluation: Path = EVALUATION,
+) -> Path:
     """One folder for each experiment. A new run replaces the old one; git keeps the history."""
-    folder = EVALUATION / "results" / name
+    folder = evaluation / "results" / name
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "about.json").write_text(json.dumps(about, indent=1) + "\n")
     with (folder / "raw.jsonl").open("w") as output:
@@ -59,7 +66,9 @@ def save_run(name: str, about: dict[str, Any], rows: Iterable[dict[str, Any]]) -
     return folder
 
 
-def load_run(name: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    folder = EVALUATION / "results" / name
+def load_run(
+    name: str, evaluation: Path = EVALUATION
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    folder = evaluation / "results" / name
     about = json.loads((folder / "about.json").read_text())
     return about, [json.loads(line) for line in (folder / "raw.jsonl").read_text().splitlines()]
