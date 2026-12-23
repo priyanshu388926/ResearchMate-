@@ -2112,6 +2112,37 @@
     ],
     "title": "Body_upload_documents_post"
    },
+   "CheckSummary": {
+    "properties": {
+     "pairs": {
+      "type": "integer",
+      "title": "Pairs"
+     },
+     "true_accepted": {
+      "type": "integer",
+      "title": "True Accepted"
+     },
+     "false_accepted": {
+      "type": "integer",
+      "title": "False Accepted"
+     },
+     "wrongly_accepted": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Wrongly Accepted"
+     }
+    },
+    "type": "object",
+    "required": [
+     "pairs",
+     "true_accepted",
+     "false_accepted",
+     "wrongly_accepted"
+    ],
+    "title": "CheckSummary"
+   },
    "Citation": {
     "properties": {
      "chunk_id": {
@@ -2714,6 +2745,16 @@
        }
       ]
      },
+     "checks": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Experiment_CheckSummary_"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "may_review": {
       "type": "boolean",
       "title": "May Review"
@@ -2730,9 +2771,28 @@
      "answers",
      "ragas",
      "attacks",
+     "checks",
      "may_review"
     ],
     "title": "EvaluationView"
+   },
+   "Experiment_CheckSummary_": {
+    "properties": {
+     "about": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "About"
+     },
+     "results": {
+      "$ref": "#/components/schemas/CheckSummary"
+     }
+    },
+    "type": "object",
+    "required": [
+     "about",
+     "results"
+    ],
+    "title": "Experiment[CheckSummary]"
    },
    "Experiment_dict_str__dict_str__float___": {
     "properties": {

@@ -7,7 +7,7 @@ from researchmate.generation.answers import AnswerStatus, CitationCheck
 from researchmate.generation.entailment import Verdict
 from researchmate.generation.llm import Usage
 from researchmate.generation.service import decide
-from researchmate.generation.verifier import CitationVerifier, quote_position
+from researchmate.generation.verifier import CitationVerifier, name_sources, quote_position
 from researchmate.generation.writer import Draft, format_sources
 from support import YES, FixedJudge, sources
 
@@ -128,3 +128,31 @@ def test_a_passage_cannot_close_its_own_source_tag() -> None:
     prompt = format_sources(sources(text))
     assert prompt.count("<source") == 1
     assert prompt.count("</source>") == 1
+
+
+async def test_the_judge_reads_the_quoted_sentence_alone_and_in_context() -> None:
+    judged: list[tuple[str, str]] = []
+
+    class Recorder(FixedJudge):
+        async def judge(self, pairs: Sequence[tuple[str, str]]) -> list[Verdict]:
+            judged.extend(pairs)
+            return await super().judge(pairs)
+
+    text = "First words. The recall was high in tests. Last words. More words."
+    written = draft("Recall was high.", (1, "recall was high in"))
+    no = Verdict(supports=0.1, contradicts=0.0)
+    [claim] = await CitationVerifier(Recorder(no, YES), threshold=0.5).verify(
+        written.claims, sources(text)
+    )
+    assert [evidence for evidence, _ in judged] == [
+        "Forests. The recall was high in tests.",
+        "Forests. First words. The recall was high in tests. Last words.",
+    ]
+    assert claim.is_supported
+
+
+def test_readers_see_paper_titles_and_not_source_numbers() -> None:
+    known = {s.number: s for s in sources("One.", "Two.")}
+    assert name_sources("Source 2 applies LIME.", known) == "“Forests” applies LIME."
+    assert name_sources("As the source [1] says", known) == "As “Forests” says"
+    assert name_sources("Source 9 and resources 1", known) == "Source 9 and resources 1"

@@ -697,6 +697,17 @@ export interface components {
             /** Files */
             files: string[];
         };
+        /** CheckSummary */
+        CheckSummary: {
+            /** Pairs */
+            pairs: number;
+            /** True Accepted */
+            true_accepted: number;
+            /** False Accepted */
+            false_accepted: number;
+            /** Wrongly Accepted */
+            wrongly_accepted: string[];
+        };
         /**
          * Citation
          * @description Everything except `quote` comes from the database, never from the model.
@@ -881,8 +892,17 @@ export interface components {
             answers: components["schemas"]["Experiment_list_AnswerSummary__"] | null;
             ragas: components["schemas"]["Experiment_list_RagasSummary__"] | null;
             attacks: components["schemas"]["Experiment_list_AttackSummary__"] | null;
+            checks: components["schemas"]["Experiment_CheckSummary_"] | null;
             /** May Review */
             may_review: boolean;
+        };
+        /** Experiment[CheckSummary] */
+        Experiment_CheckSummary_: {
+            /** About */
+            about: {
+                [key: string]: unknown;
+            };
+            results: components["schemas"]["CheckSummary"];
         };
         /** Experiment[dict[str, dict[str, float]]] */
         Experiment_dict_str__dict_str__float___: {

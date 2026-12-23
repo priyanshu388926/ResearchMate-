@@ -236,8 +236,8 @@ def _render(report: EvaluationReport) -> list[str]:
             "NDCG@5 when the same questions are typed with spelling mistakes, as bare keywords, or "
             "inside small talk.",
             _table(rows),
-            "Passages were labelled for the original wording only. A good passage that appears only "
-            "for a reworded question counts as irrelevant, so the drops are upper estimates.",
+            "Passages were labelled for the original wording only. A good passage that appears "
+            "only for a reworded question counts as irrelevant, so drops may be overstated.",
         ]
     if report.answers:
         parts += _answers(report.answers.results, report.answers.about)
@@ -258,6 +258,18 @@ def _render(report: EvaluationReport) -> list[str]:
             "cannot be compared with scores from another judge. Only answered questions are "
             "scored, so a system that declines more questions is scored on fewer.",
         ]
+    if report.checks:
+        checks = report.checks.results
+        parts += [
+            "## The support check",
+            _about(report.checks.about, f"model `{report.checks.about.get('entailment_model')}`"),
+            f"Each of {checks.pairs} quotes from the papers is paired with one true and one false "
+            f"statement about it. The check accepted {checks.true_accepted} true and "
+            f"{checks.false_accepted} false statements.",
+        ]
+        if checks.wrongly_accepted:
+            parts.append("False statements it accepted:")
+            parts.append("\n".join(f"- {text}" for text in checks.wrongly_accepted))
     if report.attacks:
         rows = [
             {

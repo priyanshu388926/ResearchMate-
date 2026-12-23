@@ -1,0 +1,98 @@
+[
+ {
+  "chunk_id": "1fab6bdd-dc25-5026-a825-69a56f643f64",
+  "quote": "adaptively find the optimal neighbor selection threshold along with the GNN",
+  "true": "CARE-GNN uses reinforcement learning to choose the neighbour selection threshold.",
+  "false": "CARE-GNN fixes the neighbour selection threshold by hand before training."
+ },
+ {
+  "chunk_id": "4ffe7d4c-7351-5375-8bcb-9ee54909adb8",
+  "quote": "we concatenated the node embeddings generated from DGI with the original raw features",
+  "true": "Inspection-L joins DGI node embeddings with the raw transaction features.",
+  "false": "Inspection-L replaces the raw transaction features with DGI node embeddings only."
+ },
+ {
+  "chunk_id": "803a7061-d58c-5a09-a78c-b7dfa64eeebc",
+  "quote": "uses a self-supervised DGI with supervised machine learning algorithms",
+  "true": "Inspection-L combines self-supervised DGI with a Random Forest classifier.",
+  "false": "Inspection-L trains DGI with supervised labels and a support vector machine."
+ },
+ {
+  "chunk_id": "41799e94-31f0-5e61-aae9-b7b89c4b0585",
+  "quote": "LSTM performed far better than SVM in terms of evaluation metrics",
+  "true": "LSTM outperformed SVM in credit card fraud detection.",
+  "false": "SVM outperformed LSTM in credit card fraud detection."
+ },
+ {
+  "chunk_id": "b5526343-18b3-5bac-9e44-29ce1092e615",
+  "quote": "LSTM has a slightly better performance amongst all tested algorithms",
+  "true": "LSTM performed slightly better than the other tested algorithms.",
+  "false": "CNN performed better than all other tested algorithms."
+ },
+ {
+  "chunk_id": "092d8f94-22cd-5938-a874-1ed9d74b7efe",
+  "quote": "The overall classification accuracy and recall of 97.40% and 0.67",
+  "true": "A GCN with linear layers reached 97.40% accuracy and 0.67 recall on the Elliptic dataset.",
+  "false": "A GCN with linear layers reached 97.40% recall on the Elliptic dataset."
+ },
+ {
+  "chunk_id": "201201ac-13e3-5745-9f1b-96cbf85ba1cc",
+  "quote": "additional metrics such as precision, recall, and F1-score are essential",
+  "true": "Precision, recall and F1-score are needed to evaluate a fraud model.",
+  "false": "Accuracy alone is enough to evaluate a fraud model."
+ },
+ {
+  "chunk_id": "9647a04d-dd09-5766-8299-3ad8337bbaff",
+  "quote": "providing attention to only the top k nodes",
+  "true": "JA-GNN gives attention only to the top k nodes.",
+  "false": "JA-GNN gives equal attention to all nodes in the graph."
+ },
+ {
+  "chunk_id": "75a84ce0-1007-527d-9986-6e68f15d3b1f",
+  "quote": "fitting a simple local model around the observation",
+  "true": "LIME explains a prediction by fitting a simple local model around it.",
+  "false": "LIME explains a prediction by fitting one global model to the whole dataset."
+ },
+ {
+  "chunk_id": "233621d4-72fc-50b5-9a09-954d000152ae",
+  "quote": "strict temporal splits to prevent information leakage",
+  "true": "The authors split the data by time to avoid information leakage.",
+  "false": "The authors split the data at random to avoid information leakage."
+ },
+ {
+  "chunk_id": "e1c4186f-4931-5fa6-bf45-99616dafba30",
+  "quote": "extends the Elliptic transaction dataset to include over 822",
+  "true": "Elliptic++ adds wallet addresses to the Elliptic transaction dataset.",
+  "false": "Elliptic++ removes wallet addresses from the Elliptic transaction dataset."
+ },
+ {
+  "chunk_id": "996e18ef-8f1c-5c18-a560-9c3ea62286ba",
+  "quote": "we employ the Taguchi method to streamline this process",
+  "true": "The Taguchi method is used to find a good order of scalers without testing every permutation.",
+  "false": "Every permutation of scalers is tested because the Taguchi method was too slow."
+ },
+ {
+  "chunk_id": "fff3e9f6-3570-5f7e-92f2-9e25fbb71a3b",
+  "quote": "we use SHAP global feature importance to rank the dataset variables",
+  "true": "SHAP is used to reduce the features to the 20 most relevant.",
+  "false": "SHAP is used to generate synthetic borrowers."
+ },
+ {
+  "chunk_id": "fff3e9f6-3570-5f7e-92f2-9e25fbb71a3b",
+  "quote": "provides exact calculation of the feature importances for Tree-based models",
+  "true": "TreeSHAP computes feature importances exactly for tree-based models.",
+  "false": "TreeSHAP gives only approximate feature importances for tree-based models."
+ },
+ {
+  "chunk_id": "0eff27b3-08f5-5093-a6df-f07d8963e3fc",
+  "quote": "We asked them to distribute 100 points",
+  "true": "Risk analysts divided 100 points among the model's variables.",
+  "false": "Risk analysts trained the XGBoost model themselves."
+ },
+ {
+  "chunk_id": "179217f0-5a4a-53dc-9a7b-50152c6e6cb2",
+  "quote": "GNNs face challenges like over-smoothing",
+  "true": "GNNs suffer from over-smoothing and adapt poorly to changing fraud patterns.",
+  "false": "GNNs have solved the over-smoothing problem."
+ }
+]

@@ -75,7 +75,7 @@ NDCG@5 when the same questions are typed with spelling mistakes, as bare keyword
 | E4 Hybrid + rerank | 0.492 | 0.459 | 0.609 | 0.475 |
 | E5 Hybrid + rerank + graph | 0.536 | 0.461 | 0.612 | 0.461 |
 
-Passages were labelled for the original wording only. A good passage that appears only for a reworded question counts as irrelevant, so the drops are upper estimates.
+Passages were labelled for the original wording only. A good passage that appears only for a reworded question counts as irrelevant, so drops may be overstated.
 
 ## Answers
 
@@ -83,19 +83,29 @@ Run 2026-12-23: commit `78f1f5f`, 4 CPU cores, x86_64, Linux, language model `qw
 
 | Measure | Direct (on E4) | Agents (on E5) |
 | --- | --- | --- |
-| Questions run | 1 of 1 | 1 of 1 |
-| Answerable questions answered | 100% | 100% |
-| Unanswerable questions declined | n/a | n/a |
-| Claims per answer | 1.0 | 1.0 |
-| Drafted claims removed as unsupported | 50% | 50% |
-| Drafted citations that passed every check | 50% | 50% |
-| Citation precision | 1.000 | 1.000 |
-| Citation recall | 0.250 | 0.250 |
-| Latency P50 (s) | 110 | 119 |
-| Latency P95 (s) | 110 | 119 |
-| Model calls per question | 2.0 | 5.0 |
-| Input tokens per question | 4,093 | 7,819 |
-| Output tokens per question | 310 | 488 |
+| Questions run | 10 of 10 | 9 of 9 |
+| Answerable questions answered | 75% | 50% |
+| Unanswerable questions declined | 100% | 100% |
+| Claims per answer | 1.3 | 1.2 |
+| Drafted claims removed as unsupported | 56% | 72% |
+| Drafted citations that passed every check | 39% | 33% |
+| Citation precision | 0.667 | 1.000 |
+| Citation recall | 0.083 | 0.229 |
+| Latency P50 (s) | 116 | 139 |
+| Latency P95 (s) | 148 | 190 |
+| Model calls per question | 1.6 | 4.2 |
+| Input tokens per question | 3,215 | 5,852 |
+| Output tokens per question | 288 | 440 |
 | Cost per question (USD) | n/a | n/a |
 
 Citation precision is the share of cited passages labelled relevant. Citation recall is the share of the passages labelled as containing the answer that were cited. Cost is n/a when no price is configured, as with a local model.
+
+## The support check
+
+Run 2026-12-23: commit `067c8be+changes`, 4 CPU cores, x86_64, Linux, model `cross-encoder/nli-deberta-v3-base`.
+
+Each of 16 quotes from the papers is paired with one true and one false statement about it. The check accepted 15 true and 1 false statements.
+
+False statements it accepted:
+
+- A GCN with linear layers reached 97.40% recall on the Elliptic dataset.

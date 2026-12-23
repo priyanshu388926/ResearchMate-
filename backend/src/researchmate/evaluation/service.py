@@ -18,10 +18,12 @@ from researchmate.evaluation.runs import load_run
 from researchmate.evaluation.summary import (
     AnswerSummary,
     AttackSummary,
+    CheckSummary,
     RagasSummary,
     RetrievalSummary,
     summarize_answers,
     summarize_attacks,
+    summarize_checks,
     summarize_ragas,
     summarize_retrieval,
     summarize_robustness,
@@ -49,6 +51,8 @@ class EvaluationReport(BaseModel):
     ragas: Experiment[list[RagasSummary]] | None
     # Instructions planted in a paper: how often the model and the final answer obeyed them.
     attacks: Experiment[list[AttackSummary]] | None
+    # How often the support check accepts true and false statements.
+    checks: Experiment[CheckSummary] | None
 
 
 class QuestionSummary(BaseModel):
@@ -114,7 +118,7 @@ def build_report(folder: Path) -> EvaluationReport:
             return None
 
     retrieval, robustness, answers = map(load, ("retrieval", "robustness", "answers"))
-    ragas, attacks = map(load, ("ragas", "attacks"))
+    ragas, attacks, checks = map(load, ("ragas", "attacks", "checks"))
     return EvaluationReport(
         questions=len(questions),
         unanswerable=sum(not question.is_answerable for question in questions),
@@ -128,6 +132,7 @@ def build_report(folder: Path) -> EvaluationReport:
         and Experiment(about=answers[0], results=summarize_answers(questions, answers[1])),
         ragas=ragas and Experiment(about=ragas[0], results=summarize_ragas(ragas[1])),
         attacks=attacks and Experiment(about=attacks[0], results=summarize_attacks(attacks[1])),
+        checks=checks and Experiment(about=checks[0], results=summarize_checks(checks[1])),
     )
 
 

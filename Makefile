@@ -69,9 +69,10 @@ test-browser: ## Run browser tests with stand-in models (needs `make up`)
 
 check: lint typecheck test ## Everything that needs no services
 
-evaluate: ## Run E1 to E5 and the reworded questions, then write the report (needs `make corpus`)
+evaluate: ## Run E1 to E5, the reworded questions and the support check, then write the report (needs `make corpus`)
 	$(BACKEND) uv run python -m researchmate.evaluation retrieval
 	$(BACKEND) uv run python -m researchmate.evaluation robustness
+	$(BACKEND) uv run python -m researchmate.evaluation checks
 	$(MAKE) report
 
 evaluate-answers: ## Test answers, Ragas scores and planted instructions (needs a language model)

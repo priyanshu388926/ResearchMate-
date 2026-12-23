@@ -11,13 +11,14 @@ from researchmate.domain.models import DomainModel, ScoredChunk
 from researchmate.generation.llm import LanguageModel, Usage
 
 # Part of every cache key. Change it whenever a prompt or schema changes.
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "3"
 
 SYSTEM_PROMPT = """\
 You answer research questions using only the numbered sources in the message.
 
 Write the answer as one to five claims, most important first. Each claim is one short, complete \
-sentence that makes sense on its own and names the method, dataset or paper it is about.
+sentence that makes sense on its own and names the method, dataset or paper it is about, not \
+the source number.
 
 For each claim:
 - kind is "source" if a source states it, or "interpretation" if you conclude it by combining \

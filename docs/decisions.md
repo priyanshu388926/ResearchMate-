@@ -125,8 +125,15 @@ given to the model, the quote is in it, the numbers in the claim are in it, and 
 is then removed, and the reader can see what was removed. An answer with no claims left is reported as
 insufficient evidence.
 
-**Cost:** the last check is a model's opinion. It rejects some correct claims, especially ones that combine
-passages, and can accept wrong ones. Evidence comes only from the user's library.
+The entailment model reads the quoted sentence twice: alone, and with the sentences around it. The first
+version read a fixed stretch of text, cut in the middle of sentences, and in a trial run it rejected
+correct claims such as "LSTM outperformed SVM". `evaluation/claims.json` holds 16 true and 16 false
+statements that measure this check, and the report shows the result.
+
+**Cost:** the last check is a model's opinion. It rejects some correct claims and can accept wrong ones, for
+example when a sentence lists several metrics and the claim mixes them up. The 32 statements were written
+while fixing the check, so they show that it works and not how often it fails on new text. The knowledge
+graph was read with the first version, which kept fewer facts. Evidence comes only from the user's library.
 
 ## 14. The answer cache is separate for each user
 

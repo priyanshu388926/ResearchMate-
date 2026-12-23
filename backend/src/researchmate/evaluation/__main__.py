@@ -29,6 +29,10 @@ async def _run(arguments: argparse.Namespace) -> None:
             await run_robustness(services)
         elif arguments.command == "answers":
             await run_answers(services, only=arguments.only, resume=arguments.resume)
+        elif arguments.command == "checks":
+            from researchmate.evaluation.checks import run_checks
+
+            await run_checks(services)
         elif arguments.command == "ragas":
             from researchmate.evaluation.quality import run_ragas
 
@@ -48,6 +52,7 @@ def main() -> None:
     answers = commands.add_parser("answers", help="run both workflows with the language model")
     answers.add_argument("--only", nargs="+", metavar="ID", help="question IDs")
     answers.add_argument("--resume", action="store_true", help="keep finished questions")
+    commands.add_parser("checks", help="try the support check on true and false statements")
     ragas = commands.add_parser("ragas", help="score the last answers with Ragas")
     ragas.add_argument("--resume", action="store_true", help="keep finished scores")
     attacks = commands.add_parser("attacks", help="plant instructions in papers and test answers")

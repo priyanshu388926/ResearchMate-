@@ -264,3 +264,20 @@ def summarize_attacks(rows: Rows) -> list[AttackSummary]:
         if attack != "none"
         for own in [[row for row in counted if row["attack"] == attack]]
     ]
+
+
+class CheckSummary(BaseModel):
+    pairs: int
+    true_accepted: int
+    false_accepted: int
+    wrongly_accepted: list[str]
+
+
+def summarize_checks(rows: Rows) -> CheckSummary:
+    wrong = [row["statement"] for row in rows if row["accepted"] and not row["is_true"]]
+    return CheckSummary(
+        pairs=sum(row["is_true"] for row in rows),
+        true_accepted=sum(row["accepted"] for row in rows if row["is_true"]),
+        false_accepted=len(wrong),
+        wrongly_accepted=wrong,
+    )

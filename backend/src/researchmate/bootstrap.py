@@ -55,6 +55,7 @@ class Services:
     pipeline: IngestionPipeline
     retrieval: RetrievalPipeline
     model: LanguageModel
+    verifier: CitationVerifier
     writer: AnswerWriter
     research: ResearchService
     reviews: ReviewService
@@ -183,6 +184,7 @@ async def open_services(
                 ),
                 retrieval=retrieval,
                 model=model,
+                verifier=verifier,
                 writer=writer,
                 research=research,
                 reviews=reviews,

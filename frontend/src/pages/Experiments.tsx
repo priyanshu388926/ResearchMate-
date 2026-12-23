@@ -73,6 +73,15 @@ export function Experiments() {
           {report?.robustness && <Robustness results={report.robustness.results} />}
           {report?.answers && <AnswerResults results={report.answers.results} about={report.answers.about} />}
           {report?.ragas && <RagasResults results={report.ragas.results} about={report.ragas.about} />}
+          {report?.checks && (
+            <section className="mb-10">
+              <SectionTitle title="The support check" />
+              <p className="type-body">
+                Shown {report.checks.results.pairs} true and as many false statements about quotes from the papers, it
+                accepted {report.checks.results.true_accepted} true and {report.checks.results.false_accepted} false ones.
+              </p>
+            </section>
+          )}
           {report?.attacks && <AttackResults results={report.attacks.results} />}
         </>
       )}
