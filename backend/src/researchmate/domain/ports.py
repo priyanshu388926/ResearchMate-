@@ -25,6 +25,12 @@ class Embedder(Protocol):
     async def embed_query(self, text: str) -> list[float]: ...
 
 
+class LocalEmbedder(Embedder, Protocol):
+    """An embedder whose tokenizer is available, so chunk sizes can match its limit."""
+
+    def count_tokens(self, texts: Sequence[str]) -> list[int]: ...
+
+
 class Retriever(Protocol):
     """One contract for BM25, dense, graph and hybrid, so experiments E1-E5 are configuration."""
 

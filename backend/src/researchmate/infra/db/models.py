@@ -20,7 +20,7 @@ from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from researchmate.domain.models import DocumentStatus, JobStatus, Visibility
+from researchmate.domain.models import DocumentStatus, JobStatus, SectionKind, Visibility
 
 
 class Base(DeclarativeBase):
@@ -47,6 +47,8 @@ class UserRow(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True)
+    display_name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -71,8 +73,11 @@ class DocumentRow(Base):
     authors: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
     year: Mapped[int | None]
     doi: Mapped[str | None] = mapped_column(String(255))
+    arxiv_id: Mapped[str | None] = mapped_column(String(32))
+    topic: Mapped[str | None] = mapped_column(String(80))
     page_count: Mapped[int | None]
-    extra: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=sql("'{}'::jsonb"))
+    # Section headings as [{"path": [...], "page": n}], for the reading outline.
+    outline: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
@@ -99,6 +104,7 @@ class ChunkRow(Base):
         CheckConstraint("ordinal >= 0", name="ordinal_not_negative"),
         CheckConstraint("page_start >= 1 AND page_end >= page_start", name="pages_in_order"),
         CheckConstraint("length(trim(text)) > 0", name="text_not_empty"),
+        _one_of("kind", SectionKind),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
@@ -108,6 +114,8 @@ class ChunkRow(Base):
     text: Mapped[str] = mapped_column(Text)
     page_start: Mapped[int]
     page_end: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(16), server_default=SectionKind.BODY)
+    token_count: Mapped[int]
     section_path: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
 
 

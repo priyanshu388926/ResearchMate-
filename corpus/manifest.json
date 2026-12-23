@@ -1,0 +1,385 @@
+[
+ {
+  "arxiv": "1811.07698v1",
+  "title": "Towards Global Explanations for Credit Risk Scoring",
+  "authors": [
+   "Irene Unceta",
+   "Jordi Nin",
+   "Oriol Pujol"
+  ],
+  "year": 2018,
+  "topic": "Credit risk",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "ff97ca29f5c25afdd83faa6021f409887920660784e78090364017baa6095306"
+ },
+ {
+  "arxiv": "1908.02591v1",
+  "title": "Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics",
+  "authors": [
+   "Mark Weber",
+   "Giacomo Domeniconi",
+   "Jie Chen",
+   "Daniel Karl I. Weidele",
+   "Claudio Bellei",
+   "Tom Robinson",
+   "Charles E. Leiserson"
+  ],
+  "year": 2019,
+  "topic": "Money laundering",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "a20c8be579a6bd08b6f56f9c4e413024a7ef283790198505cfdb64c9d8b74507"
+ },
+ {
+  "arxiv": "2008.01687v1",
+  "title": "Machine Learning approach for Credit Scoring",
+  "authors": [
+   "A. R. Provenzano",
+   "D. Trifirò",
+   "A. Datteo",
+   "L. Giada",
+   "N. Jean",
+   "A. Riciputi",
+   "G. Le Pera",
+   "M. Spadaccino",
+   "L. Massaron",
+   "C. Nordio"
+  ],
+  "year": 2020,
+  "topic": "Credit risk",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "78866c2de90a1a05f1a1e4dd4713212534f83dc9d0f76c55439fd962e05cd711"
+ },
+ {
+  "arxiv": "2008.08692v1",
+  "title": "Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters",
+  "authors": [
+   "Yingtong Dou",
+   "Zhiwei Liu",
+   "Li Sun",
+   "Yutong Deng",
+   "Hao Peng",
+   "Philip S. Yu"
+  ],
+  "year": 2020,
+  "topic": "Graph methods",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "e25a75dcd5c896439129415822969f1963dd7f525ca7c271c4a849252f335541"
+ },
+ {
+  "arxiv": "2011.10367v1",
+  "title": "PSD2 Explainable AI Model for Credit Scoring",
+  "authors": [
+   "Neus Llop Torrent",
+   "Giorgio Visani",
+   "Enrico Bagli"
+  ],
+  "year": 2020,
+  "topic": "Credit risk",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "976b0544c08400dc1c76e9c3064b7ac6a7853d30adb12e68a1b26e3d28d10e83"
+ },
+ {
+  "arxiv": "2012.03749v1",
+  "title": "Explainable AI for Interpretable Credit Scoring",
+  "authors": [
+   "Lara Marie Demajo",
+   "Vince Vella",
+   "Alexiei Dingli"
+  ],
+  "year": 2020,
+  "topic": "Credit risk",
+  "licence": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "sha256": "bb2339dd215155d668f04cf5897fc5cdbddd2f214ae3925711d24a102da57eed"
+ },
+ {
+  "arxiv": "2012.03754v1",
+  "title": "Deep Learning Methods for Credit Card Fraud Detection",
+  "authors": [
+   "Thanh Thi Nguyen",
+   "Hammad Tahir",
+   "Mohamed Abdelrazek",
+   "Ali Babar"
+  ],
+  "year": 2020,
+  "topic": "Card fraud",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "3131b5dd51713601dbb5e137feded61075d8dba3d01cd54f19ecfc0213ad4857"
+ },
+ {
+  "arxiv": "2103.08359v1",
+  "title": "Explaining Credit Risk Scoring through Feature Contribution Alignment with Expert Risk Analysts",
+  "authors": [
+   "Ayoub El Qadi",
+   "Natalia Diaz-Rodriguez",
+   "Maria Trocan",
+   "Thomas Frossard"
+  ],
+  "year": 2021,
+  "topic": "Credit risk",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "80556634a63f55318147b9e5d0199d2b146fac738b641d3e229f1c2d322dc236"
+ },
+ {
+  "arxiv": "2105.06314v1",
+  "title": "Explainable Machine Learning for Fraud Detection",
+  "authors": [
+   "Ismini Psychoula",
+   "Andreas Gutmann",
+   "Pradip Mainali",
+   "S. H. Lee",
+   "Paul Dunphy",
+   "Fabien A. P. Petitcolas"
+  ],
+  "year": 2021,
+  "topic": "Anomaly detection",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "3096ad66a82d15292cc1e1421f8a55a1e31a8044942c138692d14964a41b3532"
+ },
+ {
+  "arxiv": "2202.06096v1",
+  "title": "Improving Fraud detection via Hierarchical Attention-based Graph Neural Network",
+  "authors": [
+   "Yajing Liu",
+   "Zhengya Sun",
+   "Wensheng Zhang"
+  ],
+  "year": 2022,
+  "topic": "Graph methods",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "7b07b297f2e4be48caed2ba7300a9e1d35e6c598140c2c6b0f8c45a4f4dd76c3"
+ },
+ {
+  "arxiv": "2203.10465v1",
+  "title": "Inspection-L: Practical GNN-Based Money Laundering Detection System for Bitcoin",
+  "authors": [
+   "Wai Weng Lo",
+   "Siamak Layeghy",
+   "Marius Portmann"
+  ],
+  "year": 2022,
+  "topic": "Money laundering",
+  "licence": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "7c0f71b12cae5aeed661fcfbe7bc417dcf2ba949871eedc9443fa3482b9e3c27"
+ },
+ {
+  "arxiv": "2209.01642v1",
+  "title": "Fraud Detection Using Optimized Machine Learning Tools Under Imbalance Classes",
+  "authors": [
+   "Mary Isangediok",
+   "Kelum Gajamannage"
+  ],
+  "year": 2022,
+  "topic": "Card fraud",
+  "licence": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "2f4465bf80d215148c00bd7c67f3a1fbba3b16efede4fb3a454a654498a95c10"
+ },
+ {
+  "arxiv": "2306.06108v1",
+  "title": "Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics",
+  "authors": [
+   "Youssef Elmougy",
+   "Ling Liu"
+  ],
+  "year": 2023,
+  "topic": "Money laundering",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "fb7e268a121e51d3ee8ef02026c9590710bc63d66c11dfad7bdc4050c78d6918"
+ },
+ {
+  "arxiv": "2307.05633v1",
+  "title": "Transaction Fraud Detection via an Adaptive Graph Neural Network",
+  "authors": [
+   "Yue Tian",
+   "Guanjun Liu",
+   "Jiacun Wang",
+   "Mengchu Zhou"
+  ],
+  "year": 2023,
+  "topic": "Graph methods",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "15069a52a6f51c21f30e663a5ef28926af32692b9b2e8dca562ab0b56984cefc"
+ },
+ {
+  "arxiv": "2407.17333v2",
+  "title": "Global Confidence Degree Based Graph Neural Network for Financial Fraud Detection",
+  "authors": [
+   "Jiaxun Liu",
+   "Yue Tian",
+   "Guanjun Liu"
+  ],
+  "year": 2024,
+  "topic": "Graph methods",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "2eb957ec74d77d4da9deea2e3a00936d0c7b415f9a817217cfc2f02363915a25"
+ },
+ {
+  "arxiv": "2409.13406v1",
+  "title": "Credit Card Fraud Detection: A Deep Learning Approach",
+  "authors": [
+   "Sourav Verma",
+   "Joydip Dhar"
+  ],
+  "year": 2024,
+  "topic": "Card fraud",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "b7473660a4ac6876d48f0e8d2cdf79fe56dd590b970999977a7700f73bb666d5"
+ },
+ {
+  "arxiv": "2410.08121v1",
+  "title": "Heterogeneous Graph Auto-Encoder for CreditCard Fraud Detection",
+  "authors": [
+   "Moirangthem Tiken Singh",
+   "Rabinder Kumar Prasad",
+   "Gurumayum Robert Michael",
+   "N K Kaphungkui",
+   "N. Hemarjit Singh"
+  ],
+  "year": 2024,
+  "topic": "Card fraud",
+  "licence": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "ef7dac0c1ec8e96e7b0b680d1ae550351b0b906103d1884ae9bf3ffa1b81b80a"
+ },
+ {
+  "arxiv": "2411.05857v1",
+  "title": "Financial Fraud Detection using Jump-Attentive Graph Neural Networks",
+  "authors": [
+   "Prashank Kadam"
+  ],
+  "year": 2024,
+  "topic": "Graph methods",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "a792d45fa4af81b08ec56e027a8a23c55df41fa1178658b1770e31aa53c21b41"
+ },
+ {
+  "arxiv": "2412.07027v1",
+  "title": "Deep Learning for Cross-Border Transaction Anomaly Detection in Anti-Money Laundering Systems",
+  "authors": [
+   "Qian Yu",
+   "Zhen Xu",
+   "Zong Ke"
+  ],
+  "year": 2024,
+  "topic": "Money laundering",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "98f426d7f9d6d1b130f02f75bc0e4234b2c55bad03606ccc2022099c8ceee72e"
+ },
+ {
+  "arxiv": "2506.10842v1",
+  "title": "Advanced fraud detection using machine learning models: enhancing financial transaction security",
+  "authors": [
+   "Nudrat Fariha",
+   "Md Nazmuddin Moin Khan",
+   "Md Iqbal Hossain",
+   "Syed Ali Reza",
+   "Joy Chakra Bortty",
+   "Kazi Sharmin Sultana",
+   "Md Shadidur Islam Jawad",
+   "Saniah Safat",
+   "Md Abdul Ahad",
+   "Maksuda Begum"
+  ],
+  "year": 2025,
+  "topic": "Anomaly detection",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "865a6ebf8eead05136339207da7f88cf0f965f5894e4e4fe6db08ef923f26ac1"
+ },
+ {
+  "arxiv": "2506.19383v1",
+  "title": "Explainable Artificial Intelligence Credit Risk Assessment using Machine Learning",
+  "authors": [
+   "Shreya",
+   "Harsh Pathak"
+  ],
+  "year": 2025,
+  "topic": "Credit risk",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "0b541befbb2d0b5d5441b991eabfd18514111071d3a887e89609651b4682c5e8"
+ },
+ {
+  "arxiv": "2508.06574v1",
+  "title": "Semi-Supervised Supply Chain Fraud Detection with Unsupervised Pre-Filtering",
+  "authors": [
+   "Fatemeh Moradi",
+   "Mehran Tarif",
+   "Mohammadhossein Homaei"
+  ],
+  "year": 2025,
+  "topic": "Anomaly detection",
+  "licence": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "fa222969672b97d3a5ae6027fac546743faa34cf51edafe78e87cc6aa72208e7"
+ },
+ {
+  "arxiv": "2509.11389v1",
+  "title": "Enhancing ML Models Interpretability for Credit Scoring",
+  "authors": [
+   "Sagi Schwartz",
+   "Qinling Wang",
+   "Fang Fang"
+  ],
+  "year": 2025,
+  "topic": "Credit risk",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "5f2e929ee5eb1dad6015860eefd2e0b4ca9b29eb65f2bd7bbb05ae749eae1a14"
+ },
+ {
+  "arxiv": "2509.15044v1",
+  "title": "Credit Card Fraud Detection",
+  "authors": [
+   "Iva Popova",
+   "Hamza A. A. Gardi"
+  ],
+  "year": 2025,
+  "topic": "Card fraud",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "c0972b0f5724ee13deb8bf3744b67a7cad2a01707859cec536c1f445881a91e5"
+ },
+ {
+  "arxiv": "2509.19032v2",
+  "title": "Improving Credit Card Fraud Detection through Transformer-Enhanced GAN Oversampling",
+  "authors": [
+   "Kashaf Ul Emaan"
+  ],
+  "year": 2025,
+  "topic": "Card fraud",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "71b07406cb9f8ad0ec28fd9237f8da816b627776ada07dab13f27244f84f2f6b"
+ },
+ {
+  "arxiv": "2602.06955v1",
+  "title": "Improving Credit Card Fraud Detection with an Optimized Explainable Boosting Machine",
+  "authors": [
+   "Reza E. Fazel",
+   "Arash Bakhtiary",
+   "Siavash A. Bigdeli"
+  ],
+  "year": 2026,
+  "topic": "Card fraud",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "a195ceb3d001e43a8a41eea3170a61948436fa26a8a95d482ac3d675131be137"
+ },
+ {
+  "arxiv": "2602.23599v1",
+  "title": "Normalisation and Initialisation Strategies for Graph Neural Networks in Blockchain Anomaly Detection",
+  "authors": [
+   "Dang Sy Duy",
+   "Nguyen Duy Chien",
+   "Kapil Dev",
+   "Jeff Nijsse"
+  ],
+  "year": 2026,
+  "topic": "Money laundering",
+  "licence": "http://creativecommons.org/licenses/by/4.0/",
+  "sha256": "33b7c7a9bd102772bbe7693c8ab931440b402f189c119da47d76bba6eb6185bf"
+ },
+ {
+  "arxiv": "2605.26135v1",
+  "title": "SilIF: Silhouette-Augmented Isolation Forest for Unsupervised Transaction Fraud Detection",
+  "authors": [
+   "Venkatakrishnan Gopalakrishnan"
+  ],
+  "year": 2026,
+  "topic": "Anomaly detection",
+  "licence": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "sha256": "d766a754f30c0814bbbc664c69fb33123830cda77b24392932a9e05b8d4b90fd"
+ }
+]

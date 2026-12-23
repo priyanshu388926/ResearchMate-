@@ -4,13 +4,21 @@ version = "0.1.0"
 description = "Hybrid retrieval and agentic research intelligence platform"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "argon2-cffi>=25.1",
     "alembic>=1.20",
     "asyncpg>=0.32",
     "fastapi>=0.168",
+    "httpx>=0.28",
     "neo4j>=6.4",
+    "numpy>=2.0",
     "pydantic>=2.14",
     "pydantic-settings>=2.10",
+    "pyjwt>=2.15",
+    "pypdfium2>=5.16",
+    "python-multipart>=0.0.37",
     "redis[hiredis]>=8.2",
+    "scipy>=1.16",
+    "snowballstemmer>=3.0",
     "sqlalchemy[asyncio]>=2.1",
     "structlog>=26.1",
     "uvicorn>=0.35",
@@ -21,10 +29,10 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["sentence-transformers>=6.3", "torch>=2.16", "transformers>=5.27"]
 agents = ["langgraph>=1.3"]
-eval = ["numpy>=2.0", "pandas>=2.3", "ragas>=0.4.4", "scikit-learn>=1.7"]
+eval = ["pandas>=2.3", "ragas>=0.4.4", "scikit-learn>=1.7"]
 
 [dependency-groups]
-dev = ["httpx>=0.28", "mypy>=1.18", "pytest>=8.4", "pytest-asyncio>=1.2", "ruff>=0.14"]
+dev = ["mypy>=1.18", "pytest>=8.4", "pytest-asyncio>=1.2", "reportlab>=4.4", "ruff>=0.14"]
 
 [build-system]
 requires = ["hatchling"]
@@ -35,6 +43,8 @@ packages = ["src/researchmate"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
+
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "--strict-markers"
@@ -44,6 +54,7 @@ filterwarnings = ["error"]
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "RUF"]
@@ -59,3 +70,7 @@ strict = true
 packages = ["researchmate"]
 mypy_path = "src"
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "sentence_transformers.*", "scipy.*", "snowballstemmer.*"]
+ignore_missing_imports = true

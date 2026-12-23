@@ -32,6 +32,13 @@ class JobStatus(StrEnum):
     FAILED = "failed"
 
 
+class SectionKind(StrEnum):
+    BODY = "body"
+    # Kept for the citation graph, but excluded from search: a bibliography matches
+    # almost any keyword and supports no claim.
+    REFERENCES = "references"
+
+
 class RetrievalSource(StrEnum):
     BM25 = "bm25"
     DENSE = "dense"
@@ -50,6 +57,7 @@ class Chunk(DomainModel):
     page_start: int = Field(ge=1)
     page_end: int = Field(ge=1)
     section_path: tuple[str, ...] = ()
+    kind: SectionKind = SectionKind.BODY
 
     @model_validator(mode="after")
     def _pages_in_order(self) -> Self:

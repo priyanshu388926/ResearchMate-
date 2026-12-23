@@ -69,9 +69,31 @@ not a filter applied afterwards, which could leak through result counts, caches 
 
 **Cost:** background jobs and experiments must name a user explicitly.
 
-## 8. PDF parsing avoids PyMuPDF by default
+## 8. PDFs are parsed with PDFium, in a separate process
 
-PyMuPDF is fast and accurate, but is licensed under AGPL or a paid licence, which restricts reuse of a
-public repository. Phase 2 starts with a permissively licensed parser behind an interface.
+PyMuPDF is licensed under AGPL or a paid licence, which restricts reuse of a public repository, so we
+use PDFium through `pypdfium2`. Headings are found from font size, weight and numbering. Uploaded files
+are untrusted, so each is parsed in its own process with a time limit, and a memory limit on Linux.
 
-**Cost:** probably slower and weaker on two-column papers. Phase 2 will measure that on real papers.
+We checked page numbers on the 28-paper corpus against a different extractor (Poppler). For 399 of 400
+sampled chunks, at least 80% of the words were on the stated pages and no other page range matched
+better. For the remaining chunk, the stated pages were still the best match, with 75% of the words.
+
+**Cost:** no OCR, so scanned papers are rejected with a clear message. Italic subheadings are missed, and
+tables become plain text.
+
+## 9. Bibliographies are stored but not searched
+
+A reference list matches almost any keyword and supports no claim. Its chunks are kept, marked
+`references`, for the citation graph in Phase 6.
+
+**Cost:** a question about which papers are cited has to be answered from the graph.
+
+## 10. The demonstration corpus is a manifest, not files
+
+Most of the 28 arXiv papers have licences that do not allow redistribution. The repository stores each
+version and checksum, and `make corpus` downloads the files. A fixed owner account gives every machine
+the same document and chunk IDs, which the evaluation labels rely on.
+
+**Cost:** loading needs a network connection. If arXiv regenerates a PDF, its checksum changes and
+loading stops with an error.

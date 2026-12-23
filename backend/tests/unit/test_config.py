@@ -4,6 +4,7 @@ from pydantic import ValidationError
 from researchmate.core.config import Settings
 
 PASSWORDS = {
+    "secret_key": "s" * 32,
     "postgres_password": "p@ss/word:1",
     "redis_password": "redis-pass",
     "neo4j_password": "neo4j-pass",

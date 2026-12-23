@@ -4,9 +4,8 @@ A research assistant for academic papers that combines hybrid retrieval, a knowl
 an agentic workflow, and checks every citation against its source. The first research domains are
 fraud detection, financial risk, credit risk and transaction anomaly detection.
 
-**Status: Phase 1 of 9.** The foundation runs: configuration, logging, database schema, service
-health checks and tests. Ingestion, search, generation and the frontend are not built yet. See the
-[milestones](docs/architecture.md#milestones).
+**Status: in development.** See the [milestones](docs/architecture.md#milestones) for what is planned
+and finished.
 
 ## Run it
 
@@ -18,7 +17,11 @@ make up           # starts Redis, PostgreSQL and Neo4j
 make install
 make migrate
 make api          # http://localhost:8000/docs
+make worker       # in a second terminal: processes uploaded papers
+make corpus       # in a third: loads 28 arXiv papers on fraud and credit risk
 ```
+
+The first upload downloads the BGE embedding model (about 130 MB) from Hugging Face.
 
 `curl localhost:8000/health/ready` should report all three databases as `true`.
 To run the API in Docker as well, use `make env && make up-all` instead.

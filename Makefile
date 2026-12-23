@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 BACKEND := cd backend &&
 
-.PHONY: help env up up-all down install migrate api lint typecheck test test-integration check
+.PHONY: help env up up-all down install migrate api worker corpus lint typecheck test test-integration check
 
 help: ## List the available commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
@@ -21,13 +21,19 @@ down: ## Stop the containers (data is kept)
 	docker compose --profile app down
 
 install: ## Install the backend and its development tools
-	$(BACKEND) uv sync
+	$(BACKEND) uv sync --extra ml
 
 migrate: ## Apply database migrations
 	$(BACKEND) uv run alembic upgrade head
 
 api: ## Run the API on the host with auto-reload
 	$(BACKEND) uv run uvicorn researchmate.api.app:create_app --factory --reload --no-access-log
+
+worker: ## Run the ingestion worker on the host
+	$(BACKEND) uv run python -m researchmate.ingestion.worker
+
+corpus: ## Load 28 arXiv papers on fraud and credit risk (needs a running worker)
+	$(BACKEND) uv run python -m researchmate.tools.corpus
 
 lint: ## Check style and formatting
 	$(BACKEND) uv run ruff check . && uv run ruff format --check .

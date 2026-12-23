@@ -19,6 +19,16 @@ class NotFoundError(ResearchMateError):
     status_code = 404
 
 
+class UnauthorizedError(ResearchMateError):
+    code = "unauthorized"
+    status_code = 401
+
+
+class TooManyRequestsError(ResearchMateError):
+    code = "too_many_requests"
+    status_code = 429
+
+
 class ConflictError(ResearchMateError):
     code = "conflict"
     status_code = 409

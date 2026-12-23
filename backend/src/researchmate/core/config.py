@@ -43,10 +43,36 @@ class Settings(BaseSettings):
     redis_host: str = "localhost"
     redis_port: int = Field(default=6379, ge=1, le=65535)
     redis_password: SecretStr = Field(min_length=8)
+    # Starts every key and index name, so tests can share a server with development.
+    redis_prefix: str = Field(default="rm", pattern=r"^[a-z0-9_]+$")
 
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: SecretStr = Field(min_length=8)
+
+    # Signs login tokens. Changing it signs everyone out.
+    secret_key: SecretStr = Field(min_length=32)
+    token_ttl_hours: int = Field(default=12, ge=1, le=24 * 30)
+    allow_registration: bool = True
+
+    storage_dir: Path = _REPO_ENV_FILE.parent / "data" / "files"
+    max_upload_mb: int = Field(default=50, ge=1, le=500)
+    max_files_per_upload: int = Field(default=20, ge=1, le=100)
+    max_pages: int = Field(default=300, ge=1)
+    parse_timeout_seconds: float = Field(default=120, gt=0)
+
+    chunk_size: int = Field(default=320, ge=64, le=500)
+    chunk_overlap: int = Field(default=48, ge=0)
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Must match the model. Known up front so the API can name the index without loading it.
+    embedding_dimensions: int = Field(default=384, ge=1)
+    embedding_batch_size: int = Field(default=32, ge=1)
+    # None picks the Apple GPU or CUDA when available, otherwise the CPU.
+    model_device: Literal["cpu", "mps", "cuda"] | None = None
+
+    job_max_attempts: int = Field(default=3, ge=1)
+    # A job whose worker has been silent this long is given to another worker.
+    job_reclaim_seconds: float = Field(default=60, gt=0)
 
     health_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
 

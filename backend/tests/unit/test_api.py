@@ -3,6 +3,7 @@ import io
 import json
 import logging
 from collections.abc import AsyncIterator
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -10,6 +11,7 @@ import pytest
 from fastapi import FastAPI
 
 from researchmate.api.app import create_app
+from researchmate.api.dependencies import get_services
 from researchmate.core.config import Settings
 from researchmate.core.errors import NotFoundError
 from researchmate.infra.resources import Resources
@@ -42,20 +44,15 @@ def logs() -> io.StringIO:
 
 
 @pytest.fixture
-def app(logs: io.StringIO) -> FastAPI:
-    settings = Settings(
-        _env_file=None,
-        postgres_password="test-pass",
-        redis_password="test-pass",
-        neo4j_password="test-pass",
-        log_json=True,
-        health_timeout_seconds=0.1,
-    )
-    app = create_app(settings)
+def app(logs: io.StringIO, unit_settings: Settings) -> FastAPI:
+    app = create_app(unit_settings)
     # pytest swaps stdout between setup and test, so capture the handler's stream directly.
     handler = logging.getLogger().handlers[0]
     assert isinstance(handler, logging.StreamHandler)
     handler.setStream(logs)
+    app.dependency_overrides[get_services] = lambda: SimpleNamespace(
+        settings=unit_settings, resources=app.state.resources
+    )
     app.state.resources = StubResources()
 
     @app.get("/missing")
