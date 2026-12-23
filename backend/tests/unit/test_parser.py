@@ -5,7 +5,7 @@ import pytest
 from researchmate.domain.models import SectionKind
 from researchmate.ingestion.document import ParseError
 from researchmate.ingestion.isolated import parse_isolated
-from researchmate.ingestion.parser import parse_pdf
+from researchmate.ingestion.parser import _RawLine, _resolve_hyphens, parse_pdf
 from support import make_pdf
 
 BODY = [("body", f"Sentence {i} explains how anomalies are found in payments.") for i in range(8)]
@@ -78,3 +78,17 @@ async def test_errors_cross_the_process_boundary(tmp_path: Path) -> None:
     assert error.value.code == "parse_timeout"
     parsed = await parse_isolated(path, max_pages=5, timeout_seconds=30)
     assert parsed.page_count == 2
+
+
+def test_words_split_between_lines_are_put_back_together() -> None:
+    def resolve(*texts: str) -> list[str]:
+        lines = [_RawLine(page=1, text=t, size=10, bold=False, position=0) for t in texts]
+        return [line.text for line in _resolve_hyphens(lines)]
+
+    known = "heuristics were introduced; other heuristics are based on rules and based on data"
+    assert resolve("we intro\x02duced it", known)[0] == "we introduced it"
+    assert resolve("a heuristics\x02based system", known)[0] == "a heuristics-based system"
+    assert resolve("rare over\x02fitting", known)[0] == "rare overfitting"
+    assert resolve("pages 10\x0220", known)[0] == "pages 10-20"
+    # The chunker joins a mark at the end of a line with the next line.
+    assert resolve("it was intro\x02", known)[0] == "it was intro\x02"

@@ -24,9 +24,9 @@ class Delivery:
 
 
 class JobQueue:
-    def __init__(self, redis: Redis, *, prefix: str, reclaim_seconds: float) -> None:
+    def __init__(self, redis: Redis, *, prefix: str, name: str, reclaim_seconds: float) -> None:
         self._redis = redis
-        self._stream = f"{prefix}:queue:ingestion"
+        self._stream = f"{prefix}:queue:{name}"
         self._group = "workers"
         self._reclaim_ms = int(reclaim_seconds * 1000)
 

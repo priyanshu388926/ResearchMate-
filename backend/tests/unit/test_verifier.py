@@ -49,7 +49,7 @@ async def check(
     written: Draft, *texts: str, verdicts: Sequence[Verdict] = (YES,)
 ) -> list[CitationCheck]:
     verifier = CitationVerifier(FixedJudge(*verdicts), threshold=0.5)
-    [claim] = await verifier.verify(written, sources(*(texts or (PASSAGE,))))
+    [claim] = await verifier.verify(written.claims, sources(*(texts or (PASSAGE,))))
     return [citation.check for citation in claim.citations]
 
 
@@ -59,7 +59,7 @@ GOOD_QUOTE = "reached a recall of 0.810"
 async def test_a_valid_citation_gets_its_details_from_the_database() -> None:
     given = sources(PASSAGE)
     verifier = CitationVerifier(FixedJudge(YES), threshold=0.5)
-    [claim] = await verifier.verify(draft("The recall was 0.81.", (1, GOOD_QUOTE)), given)
+    [claim] = await verifier.verify(draft("The recall was 0.81.", (1, GOOD_QUOTE)).claims, given)
     [citation] = claim.citations
     assert citation.check is CitationCheck.VALID
     assert citation.chunk_id == given[0].passage.chunk.id
@@ -121,10 +121,10 @@ async def test_interpretations_are_marked_and_need_real_quotes_and_a_fact() -> N
 
     verifier = CitationVerifier(FixedJudge(unsure, YES), threshold=0.5)
     fact = draft("The recall was 0.81.", (1, GOOD_QUOTE))
-    alone = decide(await verifier.verify(idea, sources(PASSAGE)), Usage())
+    alone = decide(await verifier.verify(idea.claims, sources(PASSAGE)), Usage())
     assert (alone.status, alone.claims) == (AnswerStatus.INSUFFICIENT_EVIDENCE, ())
     both = Draft(answerable=True, claims=[*idea.claims, *fact.claims])
-    answer = decide(await verifier.verify(both, sources(PASSAGE)), Usage())
+    answer = decide(await verifier.verify(both.claims, sources(PASSAGE)), Usage())
     assert [claim.kind for claim in answer.claims] == ["interpretation", "source"]
 
 
@@ -137,7 +137,7 @@ async def test_an_interpretation_with_an_invented_quote_is_removed() -> None:
     )
     unsure = Verdict(supports=0.1, contradicts=0.1)
     [claim] = await CitationVerifier(FixedJudge(unsure), threshold=0.5).verify(
-        written, sources(PASSAGE)
+        written.claims, sources(PASSAGE)
     )
     assert not claim.is_supported
 

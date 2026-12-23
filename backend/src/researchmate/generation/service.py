@@ -86,7 +86,7 @@ class AnswerWriter:
         return await write_draft(self._model, question, sources, feedback=feedback)
 
     async def check(self, draft: Draft, sources: Sequence[Source]) -> list[Claim]:
-        return await self._verifier.verify(draft, sources) if draft.answerable else []
+        return await self._verifier.verify(draft.claims, sources) if draft.answerable else []
 
     async def standalone_question(
         self, question: str, history: Sequence[Turn]

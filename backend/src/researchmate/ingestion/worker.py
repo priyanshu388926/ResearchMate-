@@ -4,6 +4,7 @@ import asyncio
 import signal
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Protocol
 
 import structlog
 from sqlalchemy import select, update
@@ -12,21 +13,36 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from researchmate.bootstrap import open_services
 from researchmate.core.config import get_settings
 from researchmate.core.logging import configure_logging
-from researchmate.domain.models import DocumentStatus, JobStatus
+from researchmate.domain.models import DocumentStatus, JobKind, JobStatus
 from researchmate.infra.db.models import DocumentRow, IngestionJobRow
 from researchmate.infra.queue import Delivery, JobQueue
 from researchmate.ingestion.document import ParseError
-from researchmate.ingestion.pipeline import IngestionPipeline
+from researchmate.ingestion.pipeline import ReportStage
 
 log = structlog.get_logger(__name__)
 
 _REQUEUE_INTERVAL_SECONDS = 60
 
 
+class Pipeline(Protocol):
+    async def run(self, document_id: uuid.UUID, report: ReportStage) -> int: ...
+
+
 class Worker:
+    """Runs one kind of job. After a paper becomes searchable, `followed_by` gets a job too."""
+
     def __init__(
-        self, engine: AsyncEngine, queue: JobQueue, pipeline: IngestionPipeline, max_attempts: int
+        self,
+        engine: AsyncEngine,
+        queue: JobQueue,
+        pipeline: Pipeline,
+        max_attempts: int,
+        *,
+        kind: JobKind = JobKind.INGEST,
+        followed_by: JobQueue | None = None,
     ) -> None:
+        self._kind = kind
+        self._followed_by = followed_by
         self._engine = engine
         self._queue = queue
         self._pipeline = pipeline
@@ -58,6 +74,7 @@ class Worker:
         async with AsyncSession(self._engine) as session:
             job_ids = await session.scalars(
                 select(IngestionJobRow.id).where(
+                    IngestionJobRow.kind == self._kind,
                     IngestionJobRow.status.in_((JobStatus.QUEUED, JobStatus.RUNNING)),
                     IngestionJobRow.created_at < cutoff,
                 )
@@ -83,24 +100,26 @@ class Worker:
 
         started = datetime.now(UTC)
         try:
-            chunks = await self._pipeline.run(document_id, report)
+            count = await self._pipeline.run(document_id, report)
         except ParseError as error:
             # The same file would fail again, so there is no retry.
-            log.warning("ingestion_rejected", document_id=str(document_id), code=error.code)
+            log.warning("job_rejected", document_id=str(document_id), code=error.code)
             await self._finish(delivery.job_id, document_id, error_code=error.code)
         except Exception:
             # Left unacknowledged: the queue delivers it again after the reclaim delay.
-            log.exception("ingestion_attempt_failed", document_id=str(document_id))
+            log.exception("job_attempt_failed", kind=self._kind, document_id=str(document_id))
             return
         else:
             seconds = (datetime.now(UTC) - started).total_seconds()
             log.info(
-                "ingestion_succeeded",
+                "job_succeeded",
+                kind=self._kind,
                 document_id=str(document_id),
-                chunk_count=chunks,
+                count=count,
                 seconds=round(seconds, 2),
             )
             await self._finish(delivery.job_id, document_id, error_code=None)
+            await self._start_next(document_id)
         await self._queue.acknowledge(delivery)
 
     async def _start(self, job_id: uuid.UUID) -> uuid.UUID | None:
@@ -114,16 +133,32 @@ class Worker:
                 job.attempts += 1
                 job.status = JobStatus.RUNNING
                 job.started_at = datetime.now(UTC)
-                await session.execute(
-                    update(DocumentRow)
-                    .where(DocumentRow.id == job.document_id)
-                    .values(status=DocumentStatus.PROCESSING)
-                )
+                if self._kind is JobKind.INGEST:
+                    await session.execute(
+                        update(DocumentRow)
+                        .where(DocumentRow.id == job.document_id)
+                        .values(status=DocumentStatus.PROCESSING)
+                    )
             document_id = job.document_id
         if exhausted:
             await self._finish(job_id, document_id, error_code="too_many_attempts")
             return None
         return document_id
+
+    async def _start_next(self, document_id: uuid.UUID) -> None:
+        if self._followed_by is None:
+            return
+        async with AsyncSession(self._engine) as session, session.begin():
+            exists = await session.scalar(
+                select(DocumentRow.id).where(DocumentRow.id == document_id)
+            )
+            if exists is None:
+                return
+            job = IngestionJobRow(document_id=document_id, kind=JobKind.ENRICH)
+            session.add(job)
+            await session.flush()
+            job_id = job.id
+        await self._followed_by.enqueue(job_id)
 
     async def _finish(
         self, job_id: uuid.UUID, document_id: uuid.UUID, *, error_code: str | None
@@ -138,7 +173,7 @@ class Worker:
                     finished_at=datetime.now(UTC),
                 )
             )
-            if error_code:
+            if error_code and self._kind is JobKind.INGEST:
                 await session.execute(
                     update(DocumentRow)
                     .where(DocumentRow.id == document_id)
@@ -154,11 +189,25 @@ async def main() -> None:
         asyncio.get_running_loop().add_signal_handler(name, stop.set)
     async with open_services(settings) as services:
         await services.index.ensure()
-        worker = Worker(
-            services.engine, services.queue, services.pipeline, settings.job_max_attempts
+        ingest = Worker(
+            services.engine,
+            services.queue,
+            services.pipeline,
+            settings.job_max_attempts,
+            followed_by=services.enrich_queue,
+        )
+        enrich = Worker(
+            services.engine,
+            services.enrich_queue,
+            services.enrichment,
+            settings.job_max_attempts,
+            kind=JobKind.ENRICH,
         )
         log.info("worker_ready")
-        await worker.run(stop)
+        # Reading facts is slow, so it must not hold up newly uploaded papers.
+        async with asyncio.TaskGroup() as group:
+            group.create_task(ingest.run(stop))
+            group.create_task(enrich.run(stop))
     log.info("worker_stopped")
 
 

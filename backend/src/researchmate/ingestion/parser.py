@@ -11,7 +11,7 @@ import statistics
 import unicodedata
 from collections import Counter
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -95,6 +95,28 @@ def _page_lines(page: pdfium.PdfPage, number: int) -> Iterator[_RawLine]:
     for index, (text, size, bold) in enumerate(lines):
         position = index if index < len(lines) / 2 else index - len(lines)
         yield _RawLine(number, text, size, bold, position)
+
+
+def _resolve_hyphens(lines: Sequence[_RawLine]) -> list[_RawLine]:
+    """Replace the marks PDFium leaves where a word was split between two printed lines.
+
+    The mark does not say whether the word has a hyphen of its own. The rest of the paper
+    usually does: "introduced" appears elsewhere, and so do "graph" and "based".
+    """
+    words = Counter(word for line in lines for word in re.findall(r"[a-z]+", line.text.lower()))
+
+    def resolve(match: re.Match[str]) -> str:
+        left, right = match[1], match[2]
+        joined = words[(left + right).lower()] > 0
+        separate = len(right) > 3 and words[left.lower()] > 1 and words[right.lower()] > 1
+        return f"{left}-{right}" if separate and not joined else left + right
+
+    marks = "".join(_LINE_HYPHENS)
+    split_word = re.compile(rf"([A-Za-z]+)[{marks}]\s*([A-Za-z]+)")
+    stray = re.compile(rf"[{marks}](?=.)")
+    return [
+        replace(line, text=stray.sub("-", split_word.sub(resolve, line.text))) for line in lines
+    ]
 
 
 def _shape(text: str) -> str:
@@ -188,7 +210,9 @@ def parse_pdf(path: Path, *, max_pages: int) -> ParsedDocument:
             raise ParseError("pdf_unreadable")
         if page_count > max_pages:
             raise ParseError("too_many_pages")
-        lines = [line for i in range(page_count) for line in _page_lines(document[i], i + 1)]
+        lines = _resolve_hyphens(
+            [line for i in range(page_count) for line in _page_lines(document[i], i + 1)]
+        )
         metadata = document.get_metadata_dict()
 
     if sum(len(line.text) for line in lines) < MIN_CHARACTERS_PER_PAGE * page_count:

@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Collection, Sequence
 from datetime import datetime
 from pathlib import Path, PurePath
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
 import structlog
@@ -16,7 +16,7 @@ from researchmate.core.config import Settings
 from researchmate.core.errors import ConflictError, NotFoundError
 from researchmate.documents.access import index_readers, readable_by
 from researchmate.domain.ids import document_id as make_document_id
-from researchmate.domain.models import DocumentStatus, JobStatus, Visibility
+from researchmate.domain.models import DocumentStatus, JobKind, JobStatus, Visibility
 from researchmate.infra.db.models import (
     DocumentGrantRow,
     DocumentRow,
@@ -91,6 +91,10 @@ class DocumentChanges(BaseModel):
     visibility: Visibility | None = None
 
 
+class GraphCopy(Protocol):
+    async def delete_paper(self, document_id: UUID) -> None: ...
+
+
 class DocumentService:
     def __init__(
         self,
@@ -98,12 +102,14 @@ class DocumentService:
         storage: FileStorage,
         queue: JobQueue,
         index: ChunkIndex,
+        graph: GraphCopy,
         settings: Settings,
     ) -> None:
         self._engine = engine
         self._storage = storage
         self._queue = queue
         self._index = index
+        self._graph = graph
         self._settings = settings
 
     async def upload(
@@ -244,6 +250,11 @@ class DocumentService:
             await self._index.delete_document(document_id)
             await session.delete(row)
         self._storage.delete(document_id)
+        try:
+            await self._graph.delete_paper(document_id)
+        except Exception as error:
+            # Harmless: graph reads only follow papers that PostgreSQL says are readable.
+            log.warning("graph_delete_failed", error=type(error).__name__)
 
     async def share(self, user_id: UUID, document_id: UUID, email: str) -> None:
         async with AsyncSession(self._engine) as session, session.begin():
@@ -327,7 +338,10 @@ class DocumentService:
         jobs = await session.scalars(
             select(IngestionJobRow)
             .ext(distinct_on(IngestionJobRow.document_id))
-            .where(IngestionJobRow.document_id.in_([row.id for row in rows]))
+            .where(
+                IngestionJobRow.document_id.in_([row.id for row in rows]),
+                IngestionJobRow.kind == JobKind.INGEST,
+            )
             .order_by(IngestionJobRow.document_id, IngestionJobRow.created_at.desc())
         )
         latest = {job.document_id: job for job in jobs}

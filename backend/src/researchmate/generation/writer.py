@@ -11,19 +11,19 @@ from researchmate.domain.models import DomainModel, ScoredChunk
 from researchmate.generation.llm import LanguageModel, Usage
 
 # Part of every cache key. Change it whenever a prompt or schema changes.
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 
 SYSTEM_PROMPT = """\
 You answer research questions using only the numbered sources in the message.
 
-Write the answer as a list of claims. Each claim is one complete sentence that makes sense on \
-its own and names the method, dataset or paper it is about.
+Write the answer as one to five claims, most important first. Each claim is one short, complete \
+sentence that makes sense on its own and names the method, dataset or paper it is about.
 
 For each claim:
 - kind is "source" if a source states it, or "interpretation" if you conclude it by combining \
 or comparing sources.
 - citations lists the sources that support it. Give the source number and a quote copied word \
-for word from that source, long enough to support the claim and at most 40 words.
+for word from that source, long enough to support the claim and at most 25 words.
 
 If the sources do not answer the question, set answerable to false and return no claims. Do not \
 use knowledge from outside the sources.
@@ -51,7 +51,7 @@ class Draft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     answerable: bool
-    claims: list[DraftClaim] = Field(max_length=8)
+    claims: list[DraftClaim] = Field(max_length=5)
 
 
 class Source(DomainModel):
@@ -92,7 +92,7 @@ async def write_draft(
     user = f"{format_sources(sources)}\n\nQuestion: {question}"
     if feedback:
         user += f"\n\n{feedback}"
-    return await model.complete(system=SYSTEM_PROMPT, user=user, schema=Draft, max_tokens=1500)
+    return await model.complete(system=SYSTEM_PROMPT, user=user, schema=Draft, max_tokens=1200)
 
 
 REWRITE_PROMPT = """\

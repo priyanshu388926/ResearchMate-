@@ -13,6 +13,10 @@ from researchmate.generation.entailment import NLIJudge, SupportJudge
 from researchmate.generation.llm import LanguageModel, create_language_model
 from researchmate.generation.service import AnswerWriter
 from researchmate.generation.verifier import CitationVerifier
+from researchmate.graph.pipeline import EnrichmentPipeline
+from researchmate.graph.retriever import GraphRetriever
+from researchmate.graph.service import GraphService
+from researchmate.graph.store import GraphStore
 from researchmate.infra.embeddings import SentenceTransformerEmbedder
 from researchmate.infra.queue import JobQueue
 from researchmate.infra.reranker import CrossEncoderReranker
@@ -36,6 +40,10 @@ class Services:
     resources: Resources
     engine: AsyncEngine
     queue: JobQueue
+    enrich_queue: JobQueue
+    graph: GraphStore
+    knowledge: GraphService
+    enrichment: EnrichmentPipeline
     index: ChunkIndex
     embedder: LocalEmbedder
     documents: DocumentService
@@ -78,9 +86,17 @@ async def open_services(
         queue = JobQueue(
             resources.redis,
             prefix=settings.redis_prefix,
+            name="ingestion",
             reclaim_seconds=settings.job_reclaim_seconds,
         )
-        documents = DocumentService(resources.engine, storage, queue, index, settings)
+        enrich_queue = JobQueue(
+            resources.redis,
+            prefix=settings.redis_prefix,
+            name="enrichment",
+            reclaim_seconds=settings.job_reclaim_seconds,
+        )
+        graph = GraphStore(resources.neo4j, resources.engine, space=settings.redis_prefix)
+        documents = DocumentService(resources.engine, storage, queue, index, graph, settings)
         retrieval = RetrievalPipeline(
             redis_bm25=RedisBM25Retriever(resources.redis, index, resources.engine),
             local_bm25=LocalBM25Retriever(resources.engine, index),
@@ -93,12 +109,11 @@ async def open_services(
             ),
             reranker=reranker
             or CrossEncoderReranker(settings.reranker_model, device=settings.model_device),
+            graph=GraphRetriever(graph, resources.engine),
         )
         model = model or create_language_model(settings)
-        verifier = CitationVerifier(
-            judge or NLIJudge(settings.entailment_model, device=settings.model_device),
-            threshold=settings.support_threshold,
-        )
+        judge = judge or NLIJudge(settings.entailment_model, device=settings.model_device)
+        verifier = CitationVerifier(judge, threshold=settings.support_threshold)
         writer = AnswerWriter(model, verifier, documents)
         research = ResearchService(
             resources.engine,
@@ -126,6 +141,17 @@ async def open_services(
                 resources=resources,
                 engine=resources.engine,
                 queue=queue,
+                enrich_queue=enrich_queue,
+                graph=graph,
+                knowledge=GraphService(resources.engine, documents, graph),
+                enrichment=EnrichmentPipeline(
+                    settings=settings,
+                    engine=resources.engine,
+                    store=graph,
+                    judge=judge,
+                    verifier=verifier,
+                    model=model,
+                ),
                 index=index,
                 embedder=embedder,
                 documents=documents,

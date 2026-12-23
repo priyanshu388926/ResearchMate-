@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from neo4j import AsyncGraphDatabase
 from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from researchmate.api.app import create_app
 from researchmate.bootstrap import Services, open_services
 from researchmate.core.config import Settings, get_settings
+from researchmate.domain.models import JobKind
 from researchmate.infra.resources import Resources
 from researchmate.ingestion.worker import Worker
 from support import (
@@ -48,6 +50,12 @@ async def _clear_redis(base: Settings, prefix: str) -> None:
             await redis.delete(key)
 
 
+async def _clear_graph(base: Settings, space: str) -> None:
+    auth = (base.neo4j_user, base.neo4j_password.get_secret_value())
+    async with AsyncGraphDatabase.driver(base.neo4j_uri, auth=auth) as driver:
+        await driver.execute_query("MATCH (e:Entity {space: $space}) DETACH DELETE e", space=space)
+
+
 @pytest.fixture(scope="module")
 def settings(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Settings]:
     base = get_settings()
@@ -71,15 +79,21 @@ def settings(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Settings]:
     finally:
         asyncio.run(_admin(base, f"DROP DATABASE {name} WITH (FORCE)"))
         asyncio.run(_clear_redis(base, name))
+        asyncio.run(_clear_graph(base, name))
 
 
 @pytest.fixture
 async def services(settings: Settings) -> AsyncIterator[Services]:
     async with open_services(
-        settings, embedder=WordEmbedder(), reranker=WordOverlapReranker()
+        settings,
+        embedder=WordEmbedder(),
+        reranker=WordOverlapReranker(),
+        model=ScriptedModel(),
+        judge=FixedJudge(YES),
     ) as services:
         await services.index.ensure()
         await services.queue.setup()
+        await services.enrich_queue.setup()
         yield services
 
 
@@ -90,7 +104,24 @@ def resources(services: Services) -> Resources:
 
 @pytest.fixture
 def worker(services: Services) -> Worker:
-    return Worker(services.engine, services.queue, services.pipeline, max_attempts=3)
+    return Worker(
+        services.engine,
+        services.queue,
+        services.pipeline,
+        max_attempts=3,
+        followed_by=services.enrich_queue,
+    )
+
+
+@pytest.fixture
+def enricher(services: Services) -> Worker:
+    return Worker(
+        services.engine,
+        services.enrich_queue,
+        services.enrichment,
+        max_attempts=3,
+        kind=JobKind.ENRICH,
+    )
 
 
 @pytest.fixture

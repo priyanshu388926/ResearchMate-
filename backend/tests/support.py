@@ -76,6 +76,7 @@ async def upload(client: httpx.AsyncClient, *files: bytes) -> list[dict[str, Any
 
 
 async def drain(worker: Worker) -> None:
+    """Run until the queue is empty."""
     while await worker.run_once(block_ms=50):
         pass
 
@@ -144,6 +145,25 @@ class ScriptedModel:
         self.calls: list[tuple[str, str]] = []
         # Replies to use before falling back to quoting. An exception is raised.
         self.replies: list[dict[str, Any] | Exception] = []
+        # One real quote and one invented one, both from the paper made by `paper()`.
+        self.reading: dict[str, Any] = {
+            "approach": {
+                "text": "The paper detects card fraud with forests.",
+                "source": 1,
+                "quote": "Detecting Card Fraud with Forests",
+            },
+            "findings": [
+                {
+                    "text": "The forest reached a recall of 0.81.",
+                    "source": 2,
+                    "quote": "The forest reached a recall of 0.81",
+                }
+            ],
+            "limitations": [
+                {"text": "It is slow.", "source": 1, "quote": "our method is rather slow"}
+            ],
+            "results": [],
+        }
 
     async def complete[T: BaseModel](
         self, *, system: str, user: str, schema: type[T], max_tokens: int
@@ -153,6 +173,8 @@ class ScriptedModel:
         if schema.__name__ == "Rewritten":
             question = user.rsplit("Last question: ", 1)[1]
             return schema.model_validate({"question": f"{question} (card fraud)"}), usage
+        if schema.__name__ == "PaperReading":
+            return schema.model_validate(self.reading), usage
         reply: dict[str, Any] | Exception = (
             self.replies.pop(0) if self.replies else self._quote(user)
         )

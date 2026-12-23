@@ -8,7 +8,8 @@ from dataclasses import dataclass
 from researchmate.domain.models import DomainModel, SectionKind
 from researchmate.ingestion.document import Section
 
-ALGORITHM_VERSION = "1"
+# Change this when the parser or the chunker gives different text for the same PDF.
+ALGORITHM_VERSION = "2"
 _LINE_HYPHENS = ("\ufffe", "\x02", "\u00ad")
 _ABBREVIATION = re.compile(
     r"(?:\b(?:et al|e\.g|i\.e|cf|vs|figs?|eqs?|secs?|refs?|no|approx|resp|dr|prof|st|etc|tab"

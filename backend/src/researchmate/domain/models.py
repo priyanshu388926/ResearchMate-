@@ -32,6 +32,13 @@ class JobStatus(StrEnum):
     FAILED = "failed"
 
 
+class JobKind(StrEnum):
+    # Make a paper searchable.
+    INGEST = "ingest"
+    # Read facts for the knowledge graph. Slower, so the paper is usable before it runs.
+    ENRICH = "enrich"
+
+
 class RunStatus(StrEnum):
     RUNNING = "running"
     SUCCEEDED = "succeeded"

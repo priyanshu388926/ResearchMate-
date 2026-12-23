@@ -20,7 +20,15 @@ from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from researchmate.domain.models import DocumentStatus, JobStatus, RunStatus, SectionKind, Visibility
+from researchmate.domain.models import (
+    DocumentStatus,
+    JobKind,
+    JobStatus,
+    RunStatus,
+    SectionKind,
+    Visibility,
+)
+from researchmate.graph.models import EntityKind, Extractor
 
 
 class Base(DeclarativeBase):
@@ -125,12 +133,14 @@ class IngestionJobRow(Base):
     __tablename__ = "ingestion_jobs"
     __table_args__ = (
         _one_of("status", JobStatus),
+        _one_of("kind", JobKind),
         CheckConstraint("attempts >= 0", name="attempts_not_negative"),
         Index(None, "document_id", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16), server_default=JobKind.INGEST)
     status: Mapped[str] = mapped_column(String(16), server_default=JobStatus.QUEUED)
     stage: Mapped[str | None] = mapped_column(String(32))
     attempts: Mapped[int] = mapped_column(server_default=sql("0"))
@@ -166,3 +176,28 @@ class ResearchRunRow(Base):
     )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     finished_at: Mapped[datetime | None]
+
+
+class GraphFactRow(Base):
+    """A fact with the passage it came from. Neo4j is built from this table."""
+
+    __tablename__ = "graph_facts"
+    __table_args__ = (
+        _one_of("kind", EntityKind),
+        _one_of("extractor", Extractor),
+        Index(None, "document_id", "kind"),
+        Index(None, "entity_key"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    # Reprocessing a paper replaces its chunks, which also removes its old facts.
+    chunk_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chunks.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))
+    entity_key: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    quote: Mapped[str] = mapped_column(Text)
+    extractor: Mapped[str] = mapped_column(String(16))
+    support: Mapped[float | None]
+    mentions: Mapped[int] = mapped_column(server_default=sql("1"))
+    attributes: Mapped[dict[str, str]] = mapped_column(JSONB, server_default=sql("'{}'::jsonb"))

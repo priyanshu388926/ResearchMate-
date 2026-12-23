@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 from researchmate.generation.answers import Citation, CitationCheck, Claim, ClaimKind
 from researchmate.generation.entailment import SupportJudge, Verdict
-from researchmate.generation.writer import Draft, DraftClaim, Source
+from researchmate.generation.writer import DraftClaim, Source
 
 _MIN_QUOTE_WORDS = 3
 _CONTEXT_CHARACTERS = 300
@@ -79,21 +79,21 @@ class CitationVerifier:
         self._judge = judge
         self._threshold = threshold
 
-    async def verify(self, draft: Draft, sources: Sequence[Source]) -> list[Claim]:
+    async def verify(self, drafts: Sequence[DraftClaim], sources: Sequence[Source]) -> list[Claim]:
         by_number = {source.number: source for source in sources}
-        checked = [self._exact_checks(claim, by_number) for claim in draft.claims]
+        checked = [self._exact_checks(claim, by_number) for claim in drafts]
         alone = iter(
             await self._judge.judge(
                 [
                     (evidence, claim.text)
-                    for claim, results in zip(draft.claims, checked, strict=True)
+                    for claim, results in zip(drafts, checked, strict=True)
                     for _, evidence in results
                     if evidence is not None
                 ]
             )
         )
         claims = []
-        for claim, results in zip(draft.claims, checked, strict=True):
+        for claim, results in zip(drafts, checked, strict=True):
             evidence = [text for _, text in results if text is not None]
             verdicts = [next(alone) for _ in evidence]
             if len(evidence) > 1 and max(v.supports for v in verdicts) < self._threshold:
