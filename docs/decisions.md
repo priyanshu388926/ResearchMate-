@@ -31,8 +31,10 @@ The specification asks for configurable BM25 parameters and retrieval weights. R
   constant and a window, with no weight per retriever.
 
 So fusion is a small pure function in Python. It also takes graph results as a third list, which
-`FT.HYBRID` cannot. For BM25, Phase 3 will build two implementations of the same `Retriever` interface:
-Redis `BM25STD`, and one with tunable `k1` and `b`. The experiments will decide the default.
+`FT.HYBRID` cannot. BM25 has two implementations of the same `Retriever` interface: Redis `BM25STD`, and
+an in-memory sparse matrix that applies `k1` and `b` at query time. The second is the default. It is
+rebuilt when the corpus version changes and suits a corpus of this size; the Redis version is for larger
+ones.
 
 **Cost:** two Redis round trips, run concurrently, instead of one.
 
@@ -97,3 +99,19 @@ the same document and chunk IDs, which the evaluation labels rely on.
 
 **Cost:** loading needs a network connection. If arXiv regenerates a PDF, its checksum changes and
 loading stops with an error.
+
+## 11. A failed component degrades search, except in experiments
+
+If one retriever or the reranker fails, the others still answer, and the response names what was
+missing. Experiments run in strict mode, where any failure stops the run, so a degraded result can never
+be recorded as a measurement.
+
+**Cost:** callers must show the `unavailable` field.
+
+## 12. HNSW with a high search depth
+
+The vector index is approximate. With `EF_RUNTIME` at 100 it returned 95% of the true 50 nearest passages
+on the demonstration corpus (24 sampled queries), so the default is 200. An exact index would also work at
+this size, but not for a large collection.
+
+**Cost:** slightly slower vector search.

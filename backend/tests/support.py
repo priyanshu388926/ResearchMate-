@@ -6,12 +6,16 @@ import os
 import re
 import subprocess
 import sys
+import uuid
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 import httpx
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
+
+from researchmate.ingestion.worker import Worker
 
 BACKEND = Path(__file__).parents[1]
 
@@ -41,6 +45,38 @@ def make_pdf(pages: Sequence[Page], *, title: str = "", password: str | None = N
     return buffer.getvalue()
 
 
+FILLER = [("body", f"Filler sentence number {i} keeps the page long enough.") for i in range(6)]
+
+
+def paper(marker: str | None = None) -> bytes:
+    marker = marker or uuid.uuid4().hex
+    return make_pdf(
+        [
+            [
+                ("title", "Detecting Card Fraud with Forests"),
+                ("heading", "1 Introduction"),
+                ("body", f"Card fraud is rare in the {marker} dataset."),
+                *FILLER,
+            ],
+            [("heading", "2 Results"), ("body", "The forest reached a recall of 0.81."), *FILLER],
+            [("heading", "References"), ("body", "[1] A. Author. A cited paper. 2019."), *FILLER],
+        ]
+    )
+
+
+async def upload(client: httpx.AsyncClient, *files: bytes) -> list[dict[str, Any]]:
+    parts = [("files", (f"p{i}.pdf", data, "application/pdf")) for i, data in enumerate(files)]
+    response = await client.post("/documents", files=parts)
+    assert response.status_code == 202, response.text
+    results: list[dict[str, Any]] = response.json()
+    return results
+
+
+async def drain(worker: Worker) -> None:
+    while await worker.run_once(block_ms=50):
+        pass
+
+
 class WordEmbedder:
     """A fast stand-in for BGE: hashed bags of words, so shared words mean similar vectors."""
 
@@ -62,6 +98,14 @@ class WordEmbedder:
 
     async def embed_query(self, text: str) -> list[float]:
         return self._embed(text)
+
+
+class WordOverlapReranker:
+    """Scores a passage by the share of question words it contains."""
+
+    async def score(self, query: str, passages: Sequence[str]) -> list[float]:
+        words = set(re.findall(r"\w+", query.lower()))
+        return [len(words & set(re.findall(r"\w+", p.lower()))) / len(words) for p in passages]
 
 
 def run_alembic(*arguments: str, database: str) -> None:

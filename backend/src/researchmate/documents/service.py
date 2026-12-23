@@ -1,6 +1,6 @@
 """Library operations. Every method takes the acting user and applies the access rules."""
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Collection, Sequence
 from datetime import datetime
 from pathlib import Path, PurePath
 from typing import Any
@@ -58,6 +58,18 @@ class DocumentView(BaseModel):
     created_at: datetime
     is_owner: bool
     job: JobView | None
+
+
+class PaperSummary(BaseModel):
+    """What a citation shows about a paper."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    title: str | None
+    filename: str
+    authors: list[str]
+    year: int | None
 
 
 class DocumentPage(BaseModel):
@@ -186,6 +198,14 @@ class DocumentService:
         async with AsyncSession(self._engine) as session:
             row = await self._readable(session, user_id, document_id)
             return (await self._views(session, user_id, [row]))[0]
+
+    async def summaries(self, document_ids: Collection[UUID]) -> dict[UUID, PaperSummary]:
+        """Describe papers the caller has already been allowed to read."""
+        async with AsyncSession(self._engine) as session:
+            rows = await session.scalars(
+                select(DocumentRow).where(DocumentRow.id.in_(document_ids))
+            )
+            return {row.id: PaperSummary.model_validate(row) for row in rows}
 
     async def file_path(self, user_id: UUID, document_id: UUID) -> Path:
         async with AsyncSession(self._engine) as session:

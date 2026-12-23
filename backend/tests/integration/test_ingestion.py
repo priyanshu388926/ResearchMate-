@@ -1,10 +1,7 @@
 import asyncio
-import uuid
 from datetime import timedelta
-from typing import Any
 from uuid import UUID
 
-import httpx
 import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,40 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from researchmate.bootstrap import Services
 from researchmate.infra.db.models import ChunkRow, IngestionJobRow
 from researchmate.ingestion.worker import Worker
-from support import SignUp, make_pdf
+from support import SignUp, drain, make_pdf, paper, upload
 
 pytestmark = pytest.mark.integration
-
-FILLER = [("body", f"Filler sentence number {i} keeps the page long enough.") for i in range(6)]
-
-
-def paper(marker: str | None = None) -> bytes:
-    marker = marker or uuid.uuid4().hex
-    return make_pdf(
-        [
-            [
-                ("title", "Detecting Card Fraud with Forests"),
-                ("heading", "1 Introduction"),
-                ("body", f"Card fraud is rare in the {marker} dataset."),
-                *FILLER,
-            ],
-            [("heading", "2 Results"), ("body", "The forest reached a recall of 0.81."), *FILLER],
-            [("heading", "References"), ("body", "[1] A. Author. A cited paper. 2019."), *FILLER],
-        ]
-    )
-
-
-async def upload(client: httpx.AsyncClient, *files: bytes) -> list[dict[str, Any]]:
-    parts = [("files", (f"p{i}.pdf", data, "application/pdf")) for i, data in enumerate(files)]
-    response = await client.post("/documents", files=parts)
-    assert response.status_code == 202, response.text
-    results: list[dict[str, Any]] = response.json()
-    return results
-
-
-async def drain(worker: Worker) -> None:
-    while await worker.run_once(block_ms=50):
-        pass
 
 
 async def index_fields(services: Services, document_id: str) -> list[dict[bytes, bytes]]:

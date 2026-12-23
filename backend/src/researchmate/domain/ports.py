@@ -38,6 +38,6 @@ class Retriever(Protocol):
 
 
 class Reranker(Protocol):
-    async def rerank(
-        self, query: str, candidates: Sequence[ScoredChunk], top_k: int
-    ) -> list[ScoredChunk]: ...
+    async def score(self, query: str, passages: Sequence[str]) -> list[float]:
+        """Return the relevance of each passage, between 0 and 1."""
+        ...

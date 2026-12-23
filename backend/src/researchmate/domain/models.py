@@ -92,3 +92,5 @@ class ScoredChunk(DomainModel):
     score: float
     rank: int = Field(ge=1)
     source: RetrievalSource
+    # Rank in each retriever that found it, to explain why a passage was returned.
+    found_by: dict[RetrievalSource, int] = Field(default_factory=dict)

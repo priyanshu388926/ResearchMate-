@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     # None picks the Apple GPU or CUDA when available, otherwise the CPU.
     model_device: Literal["cpu", "mps", "cuda"] | None = None
 
+    reranker_model: str = "BAAI/bge-reranker-base"
+    # Higher finds closer vectors but is slower.
+    hnsw_ef_runtime: int = Field(default=200, ge=10, le=4096)
+
     job_max_attempts: int = Field(default=3, ge=1)
     # A job whose worker has been silent this long is given to another worker.
     job_reclaim_seconds: float = Field(default=60, gt=0)
