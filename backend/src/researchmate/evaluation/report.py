@@ -94,10 +94,18 @@ def _latency_chart(results: Sequence[RetrievalSummary], path: Path) -> None:
     axis.scatter(p95, rows, s=60, color=_PAPER, edgecolor=_OLIVE, lw=2, zorder=3, label="P95")
     _style(axis, "Search latency in milliseconds (log scale)")
     axis.set_xscale("log")
+    axis.minorticks_off()
     axis.xaxis.set_major_formatter(lambda value, _: f"{value:,.0f}")
     axis.set_yticks(rows, [NAMES.get(r.system, r.system) for r in results], color=_INK)
     axis.set_ylim(len(results) - 0.5, -0.6)
-    axis.legend(frameon=False, fontsize=9, labelcolor=_SOFT, loc="upper right")
+    axis.legend(
+        frameon=False,
+        fontsize=9,
+        labelcolor=_SOFT,
+        loc="lower right",
+        bbox_to_anchor=(1, 1),
+        ncols=2,
+    )
     _save(figure, path)
 
 

@@ -1,0 +1,84 @@
+{
+ "started_at": "2026-12-23T07:08:24+00:00",
+ "commit": "5bb703c",
+ "questions_sha256": "f60e2cc52b7a57d8c99f1f22f22144b7506407334b25902fe2d2d1c48cf85abf",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "reranker_model": "BAAI/bge-reranker-base",
+ "entailment_model": "cross-encoder/nli-deberta-v3-base",
+ "chunk_size": 320,
+ "chunk_overlap": 48,
+ "hardware": "4 CPU cores, x86_64, Linux",
+ "index": "rm:index:2e322d0c58fb",
+ "repeats": 3,
+ "clients": 4,
+ "throughput_per_second": {
+  "bm25": 164.46919480864244,
+  "dense": 36.79375494728764,
+  "hybrid": 29.452685247256778,
+  "hybrid_rerank": 0.19539078391643067,
+  "hybrid_rerank_graph": 0.20737154719968595
+ },
+ "configs": {
+  "bm25": {
+   "bm25_weight": 1.0,
+   "dense_weight": 0.0,
+   "graph_weight": 0.0,
+   "bm25_engine": "local",
+   "k1": 1.2,
+   "b": 0.75,
+   "rrf_k": 60,
+   "candidates": 50,
+   "rerank": false,
+   "rerank_depth": 20
+  },
+  "dense": {
+   "bm25_weight": 0.0,
+   "dense_weight": 1.0,
+   "graph_weight": 0.0,
+   "bm25_engine": "local",
+   "k1": 1.2,
+   "b": 0.75,
+   "rrf_k": 60,
+   "candidates": 50,
+   "rerank": false,
+   "rerank_depth": 20
+  },
+  "hybrid": {
+   "bm25_weight": 1.0,
+   "dense_weight": 1.0,
+   "graph_weight": 0.0,
+   "bm25_engine": "local",
+   "k1": 1.2,
+   "b": 0.75,
+   "rrf_k": 60,
+   "candidates": 50,
+   "rerank": false,
+   "rerank_depth": 20
+  },
+  "hybrid_rerank": {
+   "bm25_weight": 1.0,
+   "dense_weight": 1.0,
+   "graph_weight": 0.0,
+   "bm25_engine": "local",
+   "k1": 1.2,
+   "b": 0.75,
+   "rrf_k": 60,
+   "candidates": 50,
+   "rerank": true,
+   "rerank_depth": 20
+  },
+  "hybrid_rerank_graph": {
+   "bm25_weight": 1.0,
+   "dense_weight": 1.0,
+   "graph_weight": 1.0,
+   "bm25_engine": "local",
+   "k1": 1.2,
+   "b": 0.75,
+   "rrf_k": 60,
+   "candidates": 50,
+   "rerank": true,
+   "rerank_depth": 20
+  }
+ },
+ "depth": 6
+}

@@ -4,8 +4,6 @@ A research assistant for academic papers. It answers questions from your own lib
 behind every statement, removes statements that its sources do not support, and measures how well all of
 this works.
 
-![An answer with its evidence in the Research Room](docs/images/room.png)
-
 ## What it does
 
 - **Hybrid retrieval:** BM25 and BGE vectors in Redis, weighted reciprocal rank fusion, and a
@@ -51,7 +49,15 @@ for a local model through Ollama. Without one, search, the library and the retri
 
 ## Results
 
-RESULTS
+![Accuracy of the five retrieval systems with 95% intervals](evaluation/charts/retrieval.svg)
+
+Five retrieval systems answered 26 questions about 28 papers. Hybrid search scored highest on NDCG@5 and
+the full system on MRR@5, but most differences are too small to be sure of with this many questions.
+Reranking takes seconds on a CPU and did not clearly pay off here. Adding the graph to the reranked system
+gave a small improvement.
+
+**These results are provisional.** A language model drafted the relevance labels, and a person has yet to
+confirm them. The [full report](evaluation/report.md) has every table and the conditions of each run.
 
 ## Test it
 

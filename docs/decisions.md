@@ -176,7 +176,8 @@ until a person has confirmed the labels on the Experiments screen. Raw results c
 scores, so metrics follow every corrected label without running the experiments again.
 
 **Cost:** until then, the labels may share the drafting model's mistakes. Pooling also misses relevant
-passages that no system found, so recall is an upper estimate.
+passages that no system found, so recall is an upper estimate. The last ten passages were
+judged after the graph was built, knowing that the graph had found them, which could favour E5 slightly.
 
 ## 19. The interface shares the API's address
 
