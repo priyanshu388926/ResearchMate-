@@ -106,7 +106,8 @@ async def test_comparisons_use_the_analysis_agent(
     await drain(enricher)
     stored = await ask(client, "Compare the findings of these papers", mode="agents")
     [step] = [s for s in stored["steps"] if s["name"] == "analyse"]
-    assert (step["detail"]["model_calls"], step["detail"]["evidence"]) == (0, 2)
+    # Only the one paper that the research agent chose is analysed.
+    assert (step["detail"]["model_calls"], step["detail"]["evidence"]) == (0, 1)
 
 
 async def test_an_unreadable_tool_call_does_not_stop_the_answer(
