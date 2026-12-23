@@ -5,7 +5,7 @@ import type { Schemas } from "../api/client";
 import { collectionsQuery, factsQuery, graphQuery, papersQuery } from "../api/queries";
 import { ButtonLink, Empty, field, Problem } from "../components/ui";
 import { authorYear, plural } from "../lib/format";
-import { layOut, radius, type Placed } from "../lib/layout";
+import { labelOf, layOut, radius, readable, type Placed } from "../lib/layout";
 
 type Kind = Schemas["EntityKind"];
 
@@ -125,8 +125,6 @@ export function KnowledgeMap() {
   );
 }
 
-const shorten = (text: string, length: number) => (text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text);
-
 function Canvas({
   placed,
   edges,
@@ -153,6 +151,9 @@ function Canvas({
   const near = new Set(
     chosen ? edges.flatMap((e) => (e.source === chosen || e.target === chosen ? [e.source, e.target] : [])) : [],
   );
+  const fits = useMemo(() => readable(nodes), [nodes]);
+  // Zoomed in, there is room for every name.
+  const isNamed = (id: string) => fits.has(id) || id === chosen || near.has(id) || view.w < start.w / 2;
   const faded = (id: string) => chosen !== null && id !== chosen && !near.has(id);
 
   const zoom = (factor: number, cx = view.x + view.w / 2, cy = view.y + view.h / 2) => {
@@ -205,7 +206,7 @@ function Canvas({
             />
           );
         })}
-        {nodes.map((n) => <Mark key={n.id} node={n} isChosen={n.id === chosen} faded={faded(n.id)} onChoose={onChoose} />)}
+        {nodes.map((n) => <Mark key={n.id} node={n} isChosen={n.id === chosen} isNamed={isNamed(n.id)} faded={faded(n.id)} onChoose={onChoose} />)}
       </svg>
       <div className="absolute right-4 bottom-4 flex overflow-hidden rounded-sm border border-line bg-paper type-label">
         <button type="button" aria-label="Zoom out" className="px-3 py-1.5 hover:bg-low" onClick={() => { zoom(1.3); }}>−</button>
@@ -216,11 +217,11 @@ function Canvas({
   );
 }
 
-function Mark({ node, isChosen, faded, onChoose }: { node: Placed; isChosen: boolean; faded: boolean; onChoose: (id: string) => void }) {
+function Mark({ node, isChosen, isNamed, faded, onChoose }: { node: Placed; isChosen: boolean; isNamed: boolean; faded: boolean; onChoose: (id: string) => void }) {
   const r = radius(node);
   const isPaper = node.kind === "paper";
   const isDataset = node.kind === "dataset";
-  const label = shorten(node.name, isPaper ? 26 : 24);
+  const label = labelOf(node);
   const group = groupOf(node.kind);
   const stroke = isChosen ? { stroke: "var(--color-ink)", strokeWidth: 2 } : { stroke: isDataset ? "var(--color-outline)" : "none" };
   return (
@@ -246,14 +247,17 @@ function Mark({ node, isChosen, faded, onChoose }: { node: Placed; isChosen: boo
       ) : (
         <circle r={r} fill={group?.color} {...stroke} />
       )}
-      <text
+      {(isNamed || isDataset) && <text
         textAnchor="middle"
         y={isDataset ? 3.5 : r + 12}
         fill="var(--color-ink)"
+        stroke={isDataset ? "none" : "var(--color-paper)"}
+        strokeWidth={3}
+        paintOrder="stroke"
         style={{ font: isPaper ? "500 10px var(--font-serif)" : isDataset ? "400 9.5px var(--font-mono)" : "400 9px var(--font-sans)" }}
       >
         {label}
-      </text>
+      </text>}
     </g>
   );
 }

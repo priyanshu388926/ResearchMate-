@@ -1,3 +1,4 @@
+import { readable, type Placed } from "./layout";
 import { expect, test } from "vitest";
 import type { Schemas } from "../api/client";
 import { citationKeys, escapeLatex, toBibtex, toLatex, toMarkdown, toRis } from "./bibliography";
@@ -72,4 +73,10 @@ test("names, pages and days are shortened", () => {
   const now = new Date(2026, 11, 23, 9);
   expect(relativeDay(new Date(2026, 11, 22, 23).toISOString(), now)).toBe("Yesterday");
   expect(relativeDay(new Date(2025, 0, 2).toISOString(), now)).toBe("2 Jan 2025");
+});
+
+test("the map hides names that would cover a better connected one", () => {
+  const node = (id: string, x: number, degree: number) =>
+    ({ id, name: `Method ${id}`, kind: "method", x, y: 0, degree }) as unknown as Placed;
+  expect(readable([node("a", 0, 1), node("b", 5, 9), node("c", 300, 1)])).toEqual(new Set(["b", "c"]));
 });

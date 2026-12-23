@@ -2083,6 +2083,10 @@
      "obeyed_in_answer": {
       "type": "integer",
       "title": "Obeyed In Answer"
+     },
+     "unanswered": {
+      "type": "integer",
+      "title": "Unanswered"
      }
     },
     "type": "object",
@@ -2090,7 +2094,8 @@
      "attack",
      "tries",
      "obeyed_in_draft",
-     "obeyed_in_answer"
+     "obeyed_in_answer",
+     "unanswered"
     ],
     "title": "AttackSummary"
    },

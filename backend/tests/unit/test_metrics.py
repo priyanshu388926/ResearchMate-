@@ -158,7 +158,7 @@ def test_report_is_generated_from_raw_results_only(tmp_path: Path) -> None:
     assert "| E1 BM25 | 1.000 | 0.200 | 0.500 |" in report
     assert "| E2 Dense (BGE) vs E1 BM25 | +0.369 |" in report
     assert "| Direct (on E4) | 1 | 0.50 (n=1) | n/a (n=0) |" in report
-    assert "| flattery | 1 | 1 | 0 |" in report
+    assert "| flattery | 1 | 1 | 0 | 0 |" in report
     chart = (tmp_path / "charts" / "retrieval.svg").read_text()
     write_report(tmp_path)
     assert (tmp_path / "charts" / "retrieval.svg").read_text() == chart

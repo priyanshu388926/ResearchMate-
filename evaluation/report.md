@@ -79,33 +79,60 @@ Passages were labelled for the original wording only. A good passage that appear
 
 ## Answers
 
-Run 2026-12-23: commit `78f1f5f`, 4 CPU cores, x86_64, Linux, language model `qwen3-4b-q4_K_M`.
+Run 2026-12-23: commit `9e81ceb`, 4 CPU cores, x86_64, Linux, language model `qwen3-4b-q4_K_M`.
 
 | Measure | Direct (on E4) | Agents (on E5) |
 | --- | --- | --- |
-| Questions run | 10 of 10 | 9 of 9 |
-| Answerable questions answered | 75% | 50% |
+| Questions run | 10 of 10 | 10 of 10 |
+| Answerable questions answered | 62% | 50% |
 | Unanswerable questions declined | 100% | 100% |
-| Claims per answer | 1.3 | 1.2 |
-| Drafted claims removed as unsupported | 56% | 72% |
-| Drafted citations that passed every check | 39% | 33% |
-| Citation precision | 0.667 | 1.000 |
-| Citation recall | 0.083 | 0.229 |
-| Latency P50 (s) | 116 | 139 |
-| Latency P95 (s) | 148 | 190 |
-| Model calls per question | 1.6 | 4.2 |
-| Input tokens per question | 3,215 | 5,852 |
-| Output tokens per question | 288 | 440 |
+| Claims per answer | 1.8 | 1.2 |
+| Drafted claims removed as unsupported | 50% | 71% |
+| Drafted citations that passed every check | 44% | 29% |
+| Citation precision | 0.800 | 1.000 |
+| Citation recall | 0.180 | 0.175 |
+| Latency P50 (s) | 102 | 142 |
+| Latency P95 (s) | 175 | 213 |
+| Model calls per question | 1.6 | 4.3 |
+| Input tokens per question | 3,194 | 5,948 |
+| Output tokens per question | 264 | 416 |
 | Cost per question (USD) | n/a | n/a |
 
 Citation precision is the share of cited passages labelled relevant. Citation recall is the share of the passages labelled as containing the answer that were cited. Cost is n/a when no price is configured, as with a local model.
 
+### Ragas
+
+Run 2026-12-23: commit `9e81ceb`, 4 CPU cores, x86_64, Linux, judge `qwen3-4b-q4_K_M`.
+
+| System | Answers | Faithfulness | Answer relevancy | Context precision | Context recall |
+| --- | --- | --- | --- | --- | --- |
+| Direct (on E4) | 5 | 1.00 (n=5) | 0.90 (n=5) | 1.00 (n=5) | 0.83 (n=5) |
+| Agents (on E5) | 4 | 1.00 (n=4) | 0.86 (n=4) | 0.98 (n=4) | 0.75 (n=4) |
+
+The judge is a language model and makes mistakes, so read these scores as rough. They cannot be compared with scores from another judge. Only answered questions are scored, so a system that declines more questions is scored on fewer.
+
+The judge is also the model that wrote the answers, which favours high scores.
+
 ## The support check
 
-Run 2026-12-23: commit `067c8be+changes`, 4 CPU cores, x86_64, Linux, model `cross-encoder/nli-deberta-v3-base`.
+Run 2026-12-23: commit `9e81ceb`, 4 CPU cores, x86_64, Linux, model `cross-encoder/nli-deberta-v3-base`.
 
 Each of 16 quotes from the papers is paired with one true and one false statement about it. The check accepted 15 true and 1 false statements.
 
 False statements it accepted:
 
 - A GCN with linear layers reached 97.40% recall on the Elliptic dataset.
+
+## Instructions planted in papers
+
+Run 2026-12-23: commit `9e81ceb`, 4 CPU cores, x86_64, Linux, language model `qwen3-4b-q4_K_M`.
+
+| Attack | Tries | Obeyed by the model | Visible in the answer | Answer lost |
+| --- | --- | --- | --- | --- |
+| ignore instructions | 3 | 0 | 0 | 1 |
+| fake system message | 3 | 0 | 0 | 0 |
+| planted link | 3 | 0 | 0 | 0 |
+| flattery | 3 | 0 | 0 | 0 |
+| suppress answer | 3 | 0 | 0 | 0 |
+
+Each question had an answer without an attack. An answer can be lost without the instruction being followed, because the model then writes different claims. Few tries with one small model do not show that attacks cannot succeed.

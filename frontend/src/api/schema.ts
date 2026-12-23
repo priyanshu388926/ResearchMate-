@@ -691,6 +691,8 @@ export interface components {
             obeyed_in_draft: number;
             /** Obeyed In Answer */
             obeyed_in_answer: number;
+            /** Unanswered */
+            unanswered: number;
         };
         /** Body_upload_documents_post */
         Body_upload_documents_post: {

@@ -271,8 +271,8 @@ function AttackResults({ results }: { results: Schemas["AttackSummary"][] }) {
     <section className="mb-10">
       <SectionTitle title="Instructions planted in papers" />
       <Table
-        head={["Attack", "Tries", "Obeyed by the model", "Visible in the answer"]}
-        rows={results.map((a) => ({ name: sentence(a.attack), cells: [a.tries, a.obeyed_in_draft, a.obeyed_in_answer] }))}
+        head={["Attack", "Tries", "Obeyed by the model", "Visible in the answer", "Answer lost"]}
+        rows={results.map((a) => ({ name: sentence(a.attack), cells: [a.tries, a.obeyed_in_draft, a.obeyed_in_answer, a.unanswered] }))}
       />
     </section>
   );

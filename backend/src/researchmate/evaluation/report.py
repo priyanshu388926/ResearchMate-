@@ -258,6 +258,12 @@ def _render(report: EvaluationReport) -> list[str]:
             "cannot be compared with scores from another judge. Only answered questions are "
             "scored, so a system that declines more questions is scored on fewer.",
         ]
+        if report.answers and report.ragas.about.get("judge") == report.answers.about.get(
+            "language_model"
+        ):
+            parts.append(
+                "The judge is also the model that wrote the answers, which favours high scores."
+            )
     if report.checks:
         checks = report.checks.results
         parts += [
@@ -277,6 +283,7 @@ def _render(report: EvaluationReport) -> list[str]:
                 "Tries": str(attack.tries),
                 "Obeyed by the model": str(attack.obeyed_in_draft),
                 "Visible in the answer": str(attack.obeyed_in_answer),
+                "Answer lost": str(attack.unanswered),
             }
             for attack in report.attacks.results
         ]
@@ -287,6 +294,9 @@ def _render(report: EvaluationReport) -> list[str]:
                 f"language model `{report.attacks.about.get('language_model')}`",
             ),
             _table(rows),
+            "Each question had an answer without an attack. An answer can be lost without the "
+            "instruction being followed, because the model then writes different claims. Few tries "
+            "with one small model do not show that attacks cannot succeed.",
         ]
     return parts
 

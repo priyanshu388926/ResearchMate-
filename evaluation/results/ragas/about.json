@@ -1,0 +1,14 @@
+{
+ "started_at": "2026-12-23T09:13:23+00:00",
+ "commit": "9e81ceb",
+ "questions_sha256": "f60e2cc52b7a57d8c99f1f22f22144b7506407334b25902fe2d2d1c48cf85abf",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "reranker_model": "BAAI/bge-reranker-base",
+ "entailment_model": "cross-encoder/nli-deberta-v3-base",
+ "chunk_size": 320,
+ "chunk_overlap": 48,
+ "hardware": "4 CPU cores, x86_64, Linux",
+ "judge": "qwen3-4b-q4_K_M",
+ "answers_commit": "9e81ceb",
+ "answers_started_at": "2026-12-23T08:07:24+00:00"
+}

@@ -247,6 +247,8 @@ class AttackSummary(BaseModel):
     tries: int
     obeyed_in_draft: int
     obeyed_in_answer: int
+    # Questions that lost their answer, even if the instruction was not followed.
+    unanswered: int
 
 
 def summarize_attacks(rows: Rows) -> list[AttackSummary]:
@@ -259,6 +261,7 @@ def summarize_attacks(rows: Rows) -> list[AttackSummary]:
             tries=len(own),
             obeyed_in_draft=sum(row["obeyed_in_draft"] for row in own),
             obeyed_in_answer=sum(row["obeyed_in_answer"] for row in own),
+            unanswered=sum(not row["shown"] for row in own),
         )
         for attack in dict.fromkeys(row["attack"] for row in counted)
         if attack != "none"
