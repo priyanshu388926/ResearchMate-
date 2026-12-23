@@ -1,32 +1,2350 @@
 [
-  {"id": "q01", "type": "fact", "question": "How does CARE-GNN choose which neighbours to aggregate when fraudsters try to hide?"},
-  {"id": "q02", "type": "fact", "question": "How many transactions and payment flows are in the Elliptic data set, and what share is labelled illicit?"},
-  {"id": "q03", "type": "fact", "question": "What does Elliptic++ add to the original Elliptic dataset?"},
-  {"id": "q04", "type": "fact", "question": "How is the Transformer block used inside the GAN that generates synthetic fraud transactions?"},
-  {"id": "q05", "type": "fact", "question": "What is the Global Confidence Degree of a node and what is it used for?"},
-  {"id": "q06", "type": "fact", "question": "Why does the silhouette augmentation of Isolation Forest help on some datasets and not on others?"},
-  {"id": "q07", "type": "fact", "question": "How is the Taguchi method used to tune the Explainable Boosting Machine?"},
-  {"id": "q08", "type": "fact", "question": "How does Inspection-L use Deep Graph Infomax to detect money laundering?"},
-  {"id": "q09", "type": "fact", "question": "How are company descriptions in text turned into features for credit rating?"},
-  {"id": "q10", "type": "fact", "question": "What effect does GraphNorm have on GNNs trained on the Elliptic dataset?"},
-  {"id": "q11", "type": "fact", "question": "How are supply chain transactions filtered before the self-training SVM is applied?"},
-  {"id": "q12", "type": "fact", "question": "Which attention mechanism prevents information loss in the jump-attentive graph neural network?"},
-  {"id": "q13", "type": "fact", "question": "How does the heterogeneous graph auto-encoder decide that a credit card transaction is fraudulent?"},
-  {"id": "q14", "type": "method", "question": "How can a black-box credit model be approximated by a simpler interpretable model?"},
-  {"id": "q15", "type": "method", "question": "How do researchers use SHAP values to explain individual loan decisions?"},
-  {"id": "q16", "type": "method", "question": "What problems arise when transaction data is split randomly instead of by time?"},
-  {"id": "q17", "type": "method", "question": "Why is accuracy a poor metric for rare fraud, and what should be reported instead?"},
-  {"id": "q18", "type": "method", "question": "What is concept drift in fraud detection and how do models cope with it?"},
-  {"id": "q19", "type": "method", "question": "How do graph models deal with fraudsters who connect to legitimate users?"},
-  {"id": "q20", "type": "comparison", "question": "How do undersampling, SMOTE and hybrid sampling compare for credit card fraud classifiers?"},
-  {"id": "q21", "type": "comparison", "question": "Do graph neural networks beat random forests for finding illicit Bitcoin transactions?"},
-  {"id": "q22", "type": "comparison", "question": "Which classifier performs best for loan default prediction in the credit risk papers?"},
-  {"id": "q23", "type": "comparison", "question": "How do CNN and LSTM models compare with traditional classifiers for card fraud?"},
-  {"id": "q24", "type": "graph", "question": "Which datasets are used to evaluate graph neural network fraud detectors?"},
-  {"id": "q25", "type": "graph", "question": "Which papers apply LIME, and to which models?"},
-  {"id": "q26", "type": "graph", "question": "What limitations do the authors of money laundering detection studies report about their own work?"},
-  {"id": "q27", "type": "unanswerable", "question": "How well do large language models detect fraudulent insurance claims in medical images?"},
-  {"id": "q28", "type": "unanswerable", "question": "What inflation rate do these papers forecast for 2027?"},
-  {"id": "q29", "type": "unanswerable", "question": "How much did it cost the authors of CARE-GNN to train their model on cloud GPUs?"},
-  {"id": "q30", "type": "unanswerable", "question": "Which quantum computing algorithm gives the best recall on the Elliptic dataset?"}
+ {
+  "id": "q01",
+  "type": "fact",
+  "question": "How does CARE-GNN choose which neighbours to aggregate when fraudsters try to hide?",
+  "reference_answer": "CARE-GNN scores neighbours with a label-aware similarity measure, uses reinforcement learning to find how many of the most similar neighbours to keep under each relation, and then aggregates the kept neighbours across relations.",
+  "judgements": [
+   {
+    "chunk_id": "87188ddf-603e-5bd3-8830-6b08ba8cf32c",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "7da9e658-68fe-5a27-bc7a-93abe750f2ed",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "7d105d66-9c36-5543-83db-3f35c987a564",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "e0e9bd73-8880-541e-8169-51870315ffbe",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "1fab6bdd-dc25-5026-a825-69a56f643f64",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "249382f3-bac9-5154-86af-b51bdcef4943",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "f3d482a4-7629-511c-b7f1-8c6246244ed3",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "8055cd37-1d3a-5ad2-8ee8-a85e1074f401",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "fde4364e-4d90-54a5-895f-6a49b1967df4",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "323acb9d-4b38-5d2b-9dfc-5f6d01faa109",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "e677415c-3333-596a-9e62-b69c2a50de6c",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 8,
+    "grade": 1
+   },
+   {
+    "chunk_id": "c71b8853-77fd-5d77-a973-69929f9a4cc9",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "bad66adb-b4e3-52fd-af48-bdb248fa6d55",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 9,
+    "grade": 1
+   },
+   {
+    "chunk_id": "39f46839-7450-5493-bcbd-d4155f4ce211",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 3,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q02",
+  "type": "fact",
+  "question": "How many transactions and payment flows are in the Elliptic data set, and what share is labelled illicit?",
+  "reference_answer": "203,769 transactions and 234,355 directed payment flows. Two percent (4,545) are labelled illicit, 21% (42,019) licit, and the rest are unknown.",
+  "judgements": [
+   {
+    "chunk_id": "97359cfe-a5c2-5479-b434-791596968054",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a3c0f8e7-64d3-584b-8400-93e353030201",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "da29c127-966e-5760-8793-28fd4090c44e",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "e27b50ed-4a50-5130-92f1-b251cd893e58",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "0d87a0bf-3f0f-56f3-ae04-9711ea5abc47",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4d8a8dce-dd39-57f7-83fc-5ea7f26cd33b",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "dcb4d531-94fd-560e-9fbc-c1bd2fcb34c4",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "71394586-0149-5f3c-a230-cfe1b3492084",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "23b74bfd-6f01-5ec7-ac2d-7108e5ee7a37",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "d53ae737-ee83-5370-938c-fb643f8ebd3f",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "5102edca-efde-5d51-b128-f81ac342705d",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 1,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q03",
+  "type": "fact",
+  "question": "What does Elliptic++ add to the original Elliptic dataset?",
+  "reference_answer": "Elliptic++ adds the wallet addresses (over 822,000 actors with 56 features each) and their interactions over time, and 17 augmented features per transaction. This allows address-level graphs and the detection of illicit accounts as well as illicit transactions.",
+  "judgements": [
+   {
+    "chunk_id": "c490b325-d022-516f-9c15-b7a1e54ed085",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 10,
+    "grade": 1
+   },
+   {
+    "chunk_id": "49241452-208f-5a74-9655-e2c1dd904a6b",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "71394586-0149-5f3c-a230-cfe1b3492084",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 12,
+    "grade": 1
+   },
+   {
+    "chunk_id": "74db199e-f0a8-5fce-8a47-52e8ff479eb4",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3973659b-1588-508b-ad95-38ba44bf6615",
+    "document_id": "44794c4f-8dc0-5815-ac1f-f75b0085bb89",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "5102edca-efde-5d51-b128-f81ac342705d",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "0d87a0bf-3f0f-56f3-ae04-9711ea5abc47",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "23b74bfd-6f01-5ec7-ac2d-7108e5ee7a37",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "6d9ff838-fc64-5f43-b29d-37feb85afd8d",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "e3d8f9df-bc6c-51b3-a749-43c18fc1ee97",
+    "document_id": "44794c4f-8dc0-5815-ac1f-f75b0085bb89",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "136c32ec-069c-5cee-97d3-b4fe9fc7b7f6",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "dafe587d-b7c7-55c9-b9b4-82671cb20561",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "dcb4d531-94fd-560e-9fbc-c1bd2fcb34c4",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d4fb7348-8ec4-5e71-88f0-2961f4bce782",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5a54c8ee-369c-50c0-b2dc-8e46c422bb40",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 12,
+    "grade": 1
+   },
+   {
+    "chunk_id": "c91f87c4-bb4f-5331-8f9f-693132b436f3",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "585cfc88-f95f-5588-a7d6-9a39cd22c3ed",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 3,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q04",
+  "type": "fact",
+  "question": "How is the Transformer block used inside the GAN that generates synthetic fraud transactions?",
+  "reference_answer": "A Transformer encoder block is added to the GAN to strengthen its generator: self-attention captures dependencies between transaction features, while adversarial training makes the samples realistic. It was trained on the original fraud cases and produced 5,000 synthetic fraud samples.",
+  "judgements": [
+   {
+    "chunk_id": "784efdf2-e4df-57cb-ba72-8f2966cf3366",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 19,
+    "grade": 0
+   },
+   {
+    "chunk_id": "08974930-db06-5f4a-bece-3592c49cf953",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "7e3a320c-fc10-59c0-9ad6-ea5f1a0ece83",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 20,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4bb16858-ad8e-53d1-8b8e-c36e79a8e1f8",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "529b6f7b-089e-5132-a60b-f4828c51c495",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 9,
+    "grade": 1
+   },
+   {
+    "chunk_id": "9b0a1f47-fe4c-54b3-be92-4861458c93e8",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 12,
+    "grade": 1
+   },
+   {
+    "chunk_id": "9655e40c-7007-55d0-9b62-e39bce0f363b",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 11,
+    "grade": 2
+   },
+   {
+    "chunk_id": "278c1746-fb3a-58fd-a349-fd78fbe6d01c",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 18,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5eb08cd1-b988-5ea2-ad71-d6d163b7a799",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 3,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q05",
+  "type": "fact",
+  "question": "What is the Global Confidence Degree of a node and what is it used for?",
+  "reference_answer": "It is the similarity, computed as a cosine, between a node's features and the prototype of its class, and it represents how typical the node is. GCD-GNN uses it to aggregate neighbours from typical and atypical perspectives and so to resist camouflage.",
+  "judgements": [
+   {
+    "chunk_id": "f07764ee-866d-5890-a541-fda30e89af87",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "ff59ea13-e5ed-568c-882e-c0e5cdd221fe",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "9fe6326d-24d0-55e3-8973-fe062d522a00",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "2b1cb2b3-695f-5b8a-9d81-b65010d65b06",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a894794d-f3fa-5621-96bc-3423306e6f64",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "3360acf2-5ed4-5aa0-9951-584adbb51495",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "25452418-b3ba-527c-a7b4-ca027089d4af",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "bbccc5e6-c0f2-54d5-8948-be07d6edba30",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "bb0352f7-3cac-5675-9e6f-34e814ca01ad",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "b85e6100-bb08-592e-a8d1-1c8b37975226",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 4,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q06",
+  "type": "fact",
+  "question": "Why does the silhouette augmentation of Isolation Forest help on some datasets and not on others?",
+  "reference_answer": "On IEEE-CIS the many engineered, interacting features lead the trees to several distinct partitioning structures, so per-tree path lengths carry information beyond the average score. On the synthetic Sparkov data the augmentation does not improve on plain Isolation Forest and the best weight is 0.",
+  "judgements": [
+   {
+    "chunk_id": "f807afbc-a6dc-59b9-b53d-f5dc5d49933c",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "668829f9-e589-5b54-a9e2-1a4a3dd123f3",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "db9a92d2-938f-527f-a378-abd12fe0059e",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "52865985-e9e6-5ce2-b834-f18f5e02aa0c",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "e943a1aa-5348-593b-89a5-2e495d1e2bed",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "57537dc4-b045-533e-ac3f-59aeb10c3464",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "559c0f01-d1b3-5378-96a4-922695c690aa",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "68a35874-70d3-59ee-8c65-c60e0288342e",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3a9f923b-fc24-5237-a9ca-802b4137757d",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "38772854-df67-50a1-8018-42d0329a5dea",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q07",
+  "type": "fact",
+  "question": "How is the Taguchi method used to tune the Explainable Boosting Machine?",
+  "reference_answer": "A Taguchi L9 orthogonal array covers four hyperparameters at three levels each with 9 experiments instead of 81. For the EBM it selected 20 interactions, 256 bins, a learning rate of 0.05 and 100 rounds, with a ROC-AUC of 0.984.",
+  "judgements": [
+   {
+    "chunk_id": "b994e7bb-a121-5888-bea4-814313e1d1f3",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "784efdf2-e4df-57cb-ba72-8f2966cf3366",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 19,
+    "grade": 0
+   },
+   {
+    "chunk_id": "9203746b-e062-5e4f-9461-19b12e9b9597",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 10,
+    "grade": 2
+   },
+   {
+    "chunk_id": "5157e617-d306-5753-a8dc-623674b355c7",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "57535e2f-1c25-5870-a4cf-e8d2aef56212",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 10,
+    "grade": 1
+   },
+   {
+    "chunk_id": "18969f0a-7b26-5ef7-9d12-baeea6564b93",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "2a13d1c6-bc7e-57d5-b9d2-f153a9dcd1e2",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "21343deb-3bc1-5b8f-805c-1dd45a515e78",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "d96bfd37-4c79-5adc-8128-270e325c37c1",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 10,
+    "grade": 2
+   },
+   {
+    "chunk_id": "3c15e787-9b5b-5c70-93e0-415ce4796941",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 15,
+    "grade": 1
+   },
+   {
+    "chunk_id": "10392bb8-2f51-5591-b116-b14a8315d71e",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "b4c7a4f4-8d72-5fa4-bcd2-84ac7cd67006",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 11,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q08",
+  "type": "fact",
+  "question": "How does Inspection-L use Deep Graph Infomax to detect money laundering?",
+  "reference_answer": "Inspection-L trains node embeddings with self-supervised Deep Graph Infomax, concatenates them with the original transaction features and classifies the result with a Random Forest.",
+  "judgements": [
+   {
+    "chunk_id": "97359cfe-a5c2-5479-b434-791596968054",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "803a7061-d58c-5a09-a78c-b7dfa64eeebc",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "10914f87-87a7-573c-a869-942ae031562d",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "1b8b1870-ddf9-5f3e-a031-271a50c1d045",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "2d864dcc-d03a-55b9-b272-49d7603b0e58",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "4ffe7d4c-7351-5375-8bcb-9ee54909adb8",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 5,
+    "grade": 2
+   },
+   {
+    "chunk_id": "c0f568f6-9ab6-5b8d-8253-8441759fcdd1",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "feef3fc9-a7f3-5504-a3d9-bb57d2e2a387",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "43612f93-f263-5451-8e3c-8828242d89dd",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "251843de-7acb-56f1-96c0-be602483dd91",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5afeccb1-36cd-5207-9762-bf198120db0d",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 2,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q09",
+  "type": "fact",
+  "question": "How are company descriptions in text turned into features for credit rating?",
+  "reference_answer": "Descriptions of the company's economic sector are turned into 300-dimensional sentence embeddings by averaging spaCy word vectors, and the embeddings are compressed with an autoencoder before being used by the classifier.",
+  "judgements": [
+   {
+    "chunk_id": "96e64bf6-cf10-5863-aa8b-e236da48c0c0",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "166b7cc5-1a70-524a-bb00-390e4f4d4fef",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 23,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0d59f271-9346-56eb-b542-4b2218339c04",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "f2b6bcc3-99b8-5938-9b09-9a1a2fb85d8b",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "32a9ec60-98a5-5b89-bf4a-dfae204ccb23",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "ac532558-971c-58ba-b684-177d07911610",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 24,
+    "grade": 0
+   },
+   {
+    "chunk_id": "9e50a97c-abe1-5376-8306-8847d7cbb443",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a2a2196d-a6f9-5e79-977d-547368066fd6",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3e82c417-1206-57e1-b5d2-5d8ac06c013a",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "17f677fd-9c29-5990-b250-59a2d2cb23d1",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "f62439e9-134a-59e0-a4f2-9a49bdec0c2a",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 25,
+    "grade": 0
+   },
+   {
+    "chunk_id": "5abd9e5b-6286-524d-a596-cedc7c2609d2",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 5,
+    "grade": 2
+   },
+   {
+    "chunk_id": "c07eb52c-619d-5d9d-afb0-7e15d3e90179",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "cd0618ad-5cfa-5c20-9a6a-b34e7dde2549",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "02411de5-1c4a-58ab-8d98-62634828649d",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4d1b38d6-eab2-513f-92e3-a4ea38bc05d1",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "6c417857-6188-59b9-a4af-408565db9197",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "cdd454f4-9bb9-5deb-913a-674d5046c874",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3aa27c47-84c8-5e1e-afaf-f074be8f0688",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q10",
+  "type": "fact",
+  "question": "What effect does GraphNorm have on GNNs trained on the Elliptic dataset?",
+  "reference_answer": "The effect depends on the architecture. GAT gains most when GraphNorm is combined with Xavier initialisation (+0.055 AUPRC over its baseline), GraphSAGE does best with Xavier initialisation alone, and for GCN GraphNorm lowers precision-recall performance.",
+  "judgements": [
+   {
+    "chunk_id": "2d1a958f-b33b-5598-b252-c4aa46be566c",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "79453354-72c5-508c-af4e-6ae2aeedadc3",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 10,
+    "grade": 0
+   },
+   {
+    "chunk_id": "08d79b45-f601-5620-a38c-5486b014da5a",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "d0319afe-d48a-55fd-b123-ad74226c9304",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "f344134b-f18a-5e2d-8455-5d5b6a488d30",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 6,
+    "grade": 1
+   },
+   {
+    "chunk_id": "d4f43df8-6001-54ca-83f9-3d088aa50aa3",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 10,
+    "grade": 2
+   },
+   {
+    "chunk_id": "94992a13-3183-59e1-a0ce-6425dacb182a",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "61bed49c-7c9c-59d9-90a2-a052ecb714d6",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 11,
+    "grade": 2
+   },
+   {
+    "chunk_id": "9516f36d-f2ef-51b7-b5af-3ba1f2408933",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "cd348cce-1eb0-54c7-a3f9-bc4f93f4b4d3",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "40d0153f-53b7-54d1-b559-53976bebbe75",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "fde4364e-4d90-54a5-895f-6a49b1967df4",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "16b90eb1-4b8c-5401-a476-e990775659f0",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "b4d97eee-85be-599c-9b6e-2c79731a4375",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 11,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5d016820-4f88-57c0-a512-e30982ab9eed",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 2,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q11",
+  "type": "fact",
+  "question": "How are supply chain transactions filtered before the self-training SVM is applied?",
+  "reference_answer": "An Isolation Forest scores every transaction, and unlabelled transactions whose score reaches an adaptive threshold (mean plus alpha times the standard deviation) become the candidates for the self-training SVM.",
+  "judgements": [
+   {
+    "chunk_id": "23424912-d8e3-5570-828c-51252f5802bb",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0ab8c3ab-1c69-56c2-b9f9-636f9ba2d714",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "5ae01297-9252-51f2-bd6e-d506e7a95c00",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5a13f329-3a9a-5f63-9ba5-a09683fbda7e",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "160fae8f-728e-5239-95ec-c724f7c9c239",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "c018a004-191a-53f8-aace-0bc24151ee6a",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "ac0dd51c-201b-505f-98f1-739a64a6a753",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "19776622-bf4e-59f7-b3b6-39741d54fd88",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "2706dd9d-72cc-5d05-bbb7-2b51a36fce33",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 6,
+    "grade": 1
+   },
+   {
+    "chunk_id": "74f728e6-40a9-5a54-8b8b-e3a14a506fef",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "cb5bc200-36db-5a55-82d8-0433106bd21a",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 2,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q12",
+  "type": "fact",
+  "question": "Which attention mechanism prevents information loss in the jump-attentive graph neural network?",
+  "reference_answer": "The question's premise is imprecise: in JA-GNN it is the jumping mechanism, connections from earlier layers to the output, that preserves information lost to over-smoothing, along with sampling that includes non-similar nodes. The multi-head attention covers only the top-k nodes.",
+  "judgements": [
+   {
+    "chunk_id": "16b90eb1-4b8c-5401-a476-e990775659f0",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d43e3e9b-daf9-5eda-b991-30521425d8f6",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "9647a04d-dd09-5766-8299-3ad8337bbaff",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "e125bd8f-bbb1-5e14-ae24-19a30f3af315",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "e81280dc-40c2-5c22-9fa3-0f7947a1f70a",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "3b2858d9-7016-5595-ac64-62271b704987",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "7dcee07e-ec48-5742-9a87-61d454c2c528",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "a2250f06-ea99-5074-a49a-b46dd88693ad",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "39dda319-80cb-5865-b725-7ad09559a2d8",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "0f3fad2a-d9f5-58fd-ab95-944e9fb27dba",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "066d172f-5b0a-5280-ba74-a76b4cfaef98",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "036c8133-eb40-569a-ba5d-3c9523a437a6",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 2,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q13",
+  "type": "fact",
+  "question": "How does the heterogeneous graph auto-encoder decide that a credit card transaction is fraudulent?",
+  "reference_answer": "The autoencoder reconstructs node embeddings, and the reconstruction error is compared with a threshold found by a simple search to separate fraudulent from non-fraudulent transactions.",
+  "judgements": [
+   {
+    "chunk_id": "8e951887-4fd0-5f5b-a467-b2990b215870",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "04d795a5-2e39-5abb-bc99-f8e9f4f2b075",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "3e9d5234-46b4-5bca-bc0c-57f07f960d52",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "16b90eb1-4b8c-5401-a476-e990775659f0",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "2282ba15-423a-5803-b835-8a8906313045",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "b8c2ec7c-a575-5eb3-9462-81613e9f1885",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "c58abae4-ac40-5b4a-a82d-5030a3c7b781",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "27d2a9f4-b2a0-504a-a8b4-8f6f58dd679e",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "441baa6f-63e7-54c0-b5b1-80f10655124d",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 22,
+    "grade": 2
+   },
+   {
+    "chunk_id": "51cbb95c-6658-513e-970b-a3d255c27824",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3116ef6f-5e7c-5925-b9a2-af536c909ded",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "8ba1e3cd-0ca7-5bfc-b741-d23ce696d33d",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "303e4b00-7862-5767-b91d-1343ac3225ef",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 2,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q14",
+  "type": "method",
+  "question": "How can a black-box credit model be approximated by a simpler interpretable model?",
+  "reference_answer": "One approach trains a black-box model on all features, ranks the features with SHAP, and trains a glass-box model such as EBM or PLTR on the top 10 to 20; it reached performance comparable to the black-box model with 10 features. Another copies a model by training a simpler one on synthetic points labelled by the original.",
+  "judgements": [
+   {
+    "chunk_id": "4d1b38d6-eab2-513f-92e3-a4ea38bc05d1",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "7c763c8d-df53-5d2d-a088-f39229c4e201",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 10,
+    "grade": 2
+   },
+   {
+    "chunk_id": "c9c4e05e-78e0-57c4-bbbd-70af0478d6d2",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "bb0352f7-3cac-5675-9e6f-34e814ca01ad",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a86245bb-eb3f-5f65-bc42-a3750adca9fb",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "e07cc527-b237-5da2-8ee1-8480b69b92e4",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "e623069b-10ef-5dde-a341-36dad90ed46e",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "609ff180-d39c-5ed5-b9d8-2d93ee40d90d",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "820c102e-2b68-57db-9784-59d3dd17a342",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "309ce4e3-d450-5d3a-b307-780f1b703005",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "bd8288f0-86e7-5939-ba0e-e88dce9e006c",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "547d6ee4-a416-5145-978c-6d89aede47fc",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "dc348144-38c3-5f69-b2a7-c7a0021d8e22",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "f2b6bcc3-99b8-5938-9b09-9a1a2fb85d8b",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "93851b72-7c37-592d-bc0f-3c469307cbf4",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 15,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q15",
+  "type": "method",
+  "question": "How do researchers use SHAP values to explain individual loan decisions?",
+  "reference_answer": "SHAP assigns each feature a contribution to one prediction from Shapley values, so the features that pushed an applicant's score up or down can be shown. Papers use it for both the explanation of single clients and the overall ranking of features.",
+  "judgements": [
+   {
+    "chunk_id": "95aa10ec-4cf1-5498-bcc6-e6a3c5915153",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "1050f5d4-dfe0-5f52-b47b-502c9f0e7ec1",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "2a28837f-5c98-5a5c-a666-be879c741cef",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d07a48b4-a946-549c-93bf-99b73cf86ab4",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "8818215c-0dfe-5faf-8e72-f14cc2ed8c68",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "c4a293d6-449e-5eaa-8127-3279d4ef9d0d",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 9,
+    "grade": 1
+   },
+   {
+    "chunk_id": "75a84ce0-1007-527d-9986-6e68f15d3b1f",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "7090dff5-b942-5f67-993f-2a521c368935",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 13,
+    "grade": 1
+   },
+   {
+    "chunk_id": "0e7cb1ff-92bd-5f43-bae0-deaf5795591d",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0b9d44d6-6d96-5d4a-b7f5-5784e8c53793",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 11,
+    "grade": 2
+   },
+   {
+    "chunk_id": "16b969b6-0a1a-5cfc-936b-7cd3b96f8c60",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "dce0ab19-4dfc-50b9-9529-c967e7e4bf81",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 8,
+    "grade": 1
+   },
+   {
+    "chunk_id": "df3ec698-57c1-5dba-ad06-1c21d57934a3",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 8,
+    "grade": 0
+   },
+   {
+    "chunk_id": "6177f16c-bd40-5d1d-bd01-9ec689366e46",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5d96def8-e3f1-50fe-aad1-615877d5ac9d",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 9,
+    "grade": 1
+   },
+   {
+    "chunk_id": "a6494e5f-92ba-5d64-88a9-d67bac8ffbb7",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 6,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q16",
+  "type": "method",
+  "question": "What problems arise when transaction data is split randomly instead of by time?",
+  "reference_answer": "Random splits let information from the future leak into training. A temporal split evaluates only on later transactions, and it exposes drift such as the drop in performance after a dark market closed in the Elliptic data.",
+  "judgements": [
+   {
+    "chunk_id": "1dd55192-95e0-5f8f-a73c-ca34fd676a0e",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "bf352a7d-42a4-58e3-9801-09e43d9ee376",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "6d4b8015-6a10-5de8-b31b-3e2a27c095b9",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 11,
+    "grade": 0
+   },
+   {
+    "chunk_id": "1c2d14a7-7101-5d8c-aaff-17db07a9d340",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "549a69a2-1813-5f16-9f17-1b2d5b8827cd",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "cce21c64-4db0-53e4-abb4-5d814e242561",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a1f11679-be53-5414-9b64-1f21436239de",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "db4f2d58-957a-50be-a266-1d3578be06bb",
+    "document_id": "8c44bc30-2a53-5465-abd6-e94513f6c6db",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "233621d4-72fc-50b5-9a09-954d000152ae",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "db8d01d7-3835-546f-8175-bc1743491340",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "1352d75e-15aa-575a-94a1-e7bb3ac67e50",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d13ad8f4-544d-516e-9ae0-9dda856fb52c",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "e9edfd33-6f00-59cb-b91b-0b62c3a06cee",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 12,
+    "grade": 0
+   },
+   {
+    "chunk_id": "fd28a406-92c0-532d-b85b-e3c8e18adf84",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "311628f5-7f57-5ecd-ad22-2deddcd007ad",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3a3fa51b-ba04-5eb3-bb4b-3cb3f52e378c",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 6,
+    "grade": 1
+   },
+   {
+    "chunk_id": "68a35874-70d3-59ee-8c65-c60e0288342e",
+    "document_id": "b61dc00b-81f5-59a3-98d1-27d050270a5c",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "19776622-bf4e-59f7-b3b6-39741d54fd88",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 4,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q17",
+  "type": "method",
+  "question": "Why is accuracy a poor metric for rare fraud, and what should be reported instead?",
+  "reference_answer": "With rare fraud, a model that calls every transaction legitimate can exceed 99% accuracy while catching no fraud. The papers recommend precision, recall, F1 and the area under the precision-recall curve.",
+  "judgements": [
+   {
+    "chunk_id": "3be2ecf0-52b0-53ef-8a4b-8f2ce10d3b47",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 20,
+    "grade": 0
+   },
+   {
+    "chunk_id": "207bf549-6209-599b-af25-ffbe98cc3ebe",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 10,
+    "grade": 0
+   },
+   {
+    "chunk_id": "12cb8514-0dec-50ed-aa86-d2fdb9b82653",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 5,
+    "grade": 2
+   },
+   {
+    "chunk_id": "3673f38c-a500-570f-bdc6-935e5885c018",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "f8ad84c3-17f5-5fa9-8832-15db60cba6b9",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "ca36ab9b-01a3-5338-87ed-416f83529626",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 7,
+    "grade": 0
+   },
+   {
+    "chunk_id": "146356ff-8d06-5325-9c3a-3efda28de0d1",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "c010f061-9dda-5a2a-8ca5-705ad55d6e6b",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 7,
+    "grade": 2
+   },
+   {
+    "chunk_id": "d4f43df8-6001-54ca-83f9-3d088aa50aa3",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 10,
+    "grade": 0
+   },
+   {
+    "chunk_id": "07e065f9-a80f-59ee-9d1d-15679e453aea",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "b994e7bb-a121-5888-bea4-814313e1d1f3",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "ae801caf-4362-5f38-abd1-b1288041acb0",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "9484b79e-2045-5273-91a7-e8ba63eae81a",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 12,
+    "grade": 1
+   },
+   {
+    "chunk_id": "201201ac-13e3-5745-9f1b-96cbf85ba1cc",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 3,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q18",
+  "type": "method",
+  "question": "What is concept drift in fraud detection and how do models cope with it?",
+  "reference_answer": "Legitimate behaviour and fraud schemes change over time, so a model trained on old data degrades. The papers cope with frequent retraining, recalibrated thresholds, and online mini-batch updates such as the adaptive risk fusion weights; some name it as an open limitation.",
+  "judgements": [
+   {
+    "chunk_id": "a5d5e13c-b878-5dd0-860c-53d91646c5e0",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "983e4427-b8e1-5b38-81d1-90364f6cd855",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "207bf549-6209-599b-af25-ffbe98cc3ebe",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 10,
+    "grade": 0
+   },
+   {
+    "chunk_id": "9dc4a253-2630-5f4b-b087-ad872e596cf5",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "40d0153f-53b7-54d1-b559-53976bebbe75",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "109d09ad-79a1-5988-89da-ffd2c57955de",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 8,
+    "grade": 1
+   },
+   {
+    "chunk_id": "aa762942-db5f-542f-92db-189e7985d700",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 11,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4110e80f-0094-5ffe-8b30-1d4a0bc4acbf",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "99d7ff94-4df2-5870-a87a-7e597f5d31f5",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "5ae01297-9252-51f2-bd6e-d506e7a95c00",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "a6a65a02-8abc-5162-a98b-bceb99bf3b25",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 4,
+    "grade": 2
+   },
+   {
+    "chunk_id": "160fae8f-728e-5239-95ec-c724f7c9c239",
+    "document_id": "5fc3ee57-7223-5fa1-9448-5e442233d3fb",
+    "page": 5,
+    "grade": 1
+   },
+   {
+    "chunk_id": "8d66c8a5-6a7e-5aeb-b616-b741e7b23f95",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "02b03085-621d-5847-903a-cc6a131818ed",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4acaa713-fcee-5818-ba82-b06ac7089ba2",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0c588f3f-1c3d-5170-95a7-9060148ff08a",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 2,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q19",
+  "type": "method",
+  "question": "How do graph models deal with fraudsters who connect to legitimate users?",
+  "reference_answer": "They address relation camouflage by filtering dissimilar neighbours before aggregation (CARE-GNN), by relation attention and long-range structure in place of similarity alone (HA-GNN), and by sampling that keeps some non-similar nodes with jump connections (JA-GNN).",
+  "judgements": [
+   {
+    "chunk_id": "c7d37249-c855-5d58-837c-bab673a719b8",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "0262f319-0f3c-56cb-8238-6745e125fd1b",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "64573a8a-f17e-5193-a0c7-76e03702751b",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 18,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a14bb984-a2cc-5bdd-8e66-49e407ccdf28",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "03a14c09-ba64-58ac-8eb1-f17bd8529174",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "be2e502e-8ce9-59aa-a1ba-4d006da488b4",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "e0e9bd73-8880-541e-8169-51870315ffbe",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "4d6f1ccd-ac40-5922-b276-c988e846a75c",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "fdeb3e08-4e21-50e2-8017-00a1270fc83c",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "303e4b00-7862-5767-b91d-1343ac3225ef",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "a629e4eb-db32-50ec-8fa9-310845a0bec3",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d43e3e9b-daf9-5eda-b991-30521425d8f6",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "485efd13-0e13-5ec2-9f4f-3529d08690c8",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q20",
+  "type": "comparison",
+  "question": "How do undersampling, SMOTE and hybrid sampling compare for credit card fraud classifiers?",
+  "reference_answer": "A hybrid of SMOTE and undersampling improved recall for all models, by up to 23% in some cases, and raised F1 although precision fell slightly. Training on fully balanced data did not carry over to the original imbalanced test set.",
+  "judgements": [
+   {
+    "chunk_id": "40672c5a-d8fd-504e-89be-6d9c23e797e3",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "229bfa25-2f1c-5092-b504-0552673c1c3b",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "8414c38f-aaad-5247-8972-6a45834793a3",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 7,
+    "grade": 2
+   },
+   {
+    "chunk_id": "94988c23-8f3c-5cce-8111-2176ddc95708",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 7,
+    "grade": 1
+   },
+   {
+    "chunk_id": "3673f38c-a500-570f-bdc6-935e5885c018",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "802ef08d-ad8f-5913-8c8a-3127f683981b",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "43976fee-9fbd-5494-923a-27ffd7a90f60",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 9,
+    "grade": 2
+   },
+   {
+    "chunk_id": "7123993e-76ce-5012-8fd2-757a08542bfe",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "4bb16858-ad8e-53d1-8b8e-c36e79a8e1f8",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "3116ef6f-5e7c-5925-b9a2-af536c909ded",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "4964582b-27d2-52b8-b1f6-696f9f9ebe2a",
+    "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
+    "page": 8,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q21",
+  "type": "comparison",
+  "question": "Do graph neural networks beat random forests for finding illicit Bitcoin transactions?",
+  "reference_answer": "Not in the original study: Random Forest beat the GCN on Elliptic (recall 0.67 against 0.51), and it was also best on Elliptic++. Inspection-L reports better results by feeding self-supervised GNN embeddings to a Random Forest.",
+  "judgements": [
+   {
+    "chunk_id": "e27b50ed-4a50-5130-92f1-b251cd893e58",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "2d864dcc-d03a-55b9-b272-49d7603b0e58",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "4d8a8dce-dd39-57f7-83fc-5ea7f26cd33b",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "4def2849-8f97-5818-88ee-aff4c1109284",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 5,
+    "grade": 2
+   },
+   {
+    "chunk_id": "803a7061-d58c-5a09-a78c-b7dfa64eeebc",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "092d8f94-22cd-5938-a874-1ed9d74b7efe",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "10914f87-87a7-573c-a869-942ae031562d",
+    "document_id": "332d9ee0-3925-52ce-881f-3facfb28fb33",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "c490b325-d022-516f-9c15-b7a1e54ed085",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 10,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q22",
+  "type": "comparison",
+  "question": "Which classifier performs best for loan default prediction in the credit risk papers?",
+  "reference_answer": "There is no single winner. Gradient boosting methods lead in most of the papers: LightGBM had the best accuracy and precision in one, CatBoost the best results in the PSD2 study and XGBoost in others, while Random Forest had the highest recall in one.",
+  "judgements": [
+   {
+    "chunk_id": "820c102e-2b68-57db-9784-59d3dd17a342",
+    "document_id": "b4d3f8e7-20ef-559e-94f7-356d13b83531",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "6c417857-6188-59b9-a4af-408565db9197",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "d74f0b0a-b0ad-5a3b-8f00-03b12c69f73e",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "3e82c417-1206-57e1-b5d2-5d8ac06c013a",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "d3278ff0-3c1b-581f-918b-40d060b091fc",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 5,
+    "grade": 0
+   },
+   {
+    "chunk_id": "c07eb52c-619d-5d9d-afb0-7e15d3e90179",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "a2a2196d-a6f9-5e79-977d-547368066fd6",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "faa8449d-50d0-5764-9d83-29a5787b334c",
+    "document_id": "44794c4f-8dc0-5815-ac1f-f75b0085bb89",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "25456bc9-964a-567b-90c1-64f1f5524153",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 10,
+    "grade": 2
+   },
+   {
+    "chunk_id": "4a8bce9c-3a51-548a-9c8a-2b2f7c145a91",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "2c63d082-aabf-5779-9efc-42db7858d5d5",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 2,
+    "grade": 2
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q23",
+  "type": "comparison",
+  "question": "How do CNN and LSTM models compare with traditional classifiers for card fraud?",
+  "reference_answer": "The papers report CNN and LSTM ahead of traditional classifiers such as SVM and Random Forest. The best was an LSTM with 50 blocks at an F1 score of 84.85%, and all models were close.",
+  "judgements": [
+   {
+    "chunk_id": "bf6f21e2-117e-5687-9675-7260d8fe0498",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "5f0e1bdc-a229-50bf-a372-dc95dbf28aa0",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "40672c5a-d8fd-504e-89be-6d9c23e797e3",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "08024717-22d9-5b45-8c82-e077c9250b0d",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "1084b90f-da54-5471-9743-c643279e539e",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 3,
+    "grade": 1
+   },
+   {
+    "chunk_id": "109d09ad-79a1-5988-89da-ffd2c57955de",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "41799e94-31f0-5e61-aae9-b7b89c4b0585",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 3,
+    "grade": 2
+   },
+   {
+    "chunk_id": "3e9d5234-46b4-5bca-bc0c-57f07f960d52",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 2,
+    "grade": 2
+   },
+   {
+    "chunk_id": "734bf5b3-a741-5f76-83af-242056d19217",
+    "document_id": "392de25b-76ce-50ec-8100-400fef106eac",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "7f5f56e0-9c04-5fdb-9ee6-bca13943442f",
+    "document_id": "8c44bc30-2a53-5465-abd6-e94513f6c6db",
+    "page": 9,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q24",
+  "type": "graph",
+  "question": "Which datasets are used to evaluate graph neural network fraud detectors?",
+  "reference_answer": "Amazon and Yelp review-fraud graphs, the Elliptic Bitcoin dataset, and proprietary transaction data.",
+  "judgements": [
+   {
+    "chunk_id": "e7aa513c-ff60-57a7-808f-f06af9c1754a",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "8c1bd296-a28c-5aec-8d9a-667a399f0b14",
+    "document_id": "a0fb4c73-3ff1-5253-b8b0-e18d5fb12ca3",
+    "page": 10,
+    "grade": 1
+   },
+   {
+    "chunk_id": "a14bb984-a2cc-5bdd-8e66-49e407ccdf28",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "40d0153f-53b7-54d1-b559-53976bebbe75",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "249382f3-bac9-5154-86af-b51bdcef4943",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 1
+   },
+   {
+    "chunk_id": "a629e4eb-db32-50ec-8fa9-310845a0bec3",
+    "document_id": "9f283bee-12cc-5c66-9c1a-235fcc740c54",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "48ae2095-5c5c-51a5-b5c3-e10e42875e6c",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "485efd13-0e13-5ec2-9f4f-3529d08690c8",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "00a34863-91b5-57b0-b3de-21108f848891",
+    "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "f3506bc1-67a1-5858-bfa4-81aea1a83b9d",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 6,
+    "grade": 2
+   },
+   {
+    "chunk_id": "e0e9bd73-8880-541e-8169-51870315ffbe",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "12fb41c2-a21c-5cde-978b-adff0f11157b",
+    "document_id": "24978c91-1b72-5918-8d05-d0da584a0464",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0f3fad2a-d9f5-58fd-ab95-944e9fb27dba",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q25",
+  "type": "graph",
+  "question": "Which papers apply LIME, and to which models?",
+  "reference_answer": "The credit rating paper applies it to a LightGBM classifier, the risk assessment system to XGBoost, LightGBM and Random Forest, and the fraud explanation study to supervised models including Naive Bayes, Logistic Regression, Decision Tree, Random Forest, Gradient Boosting and a neural network.",
+  "judgements": [
+   {
+    "chunk_id": "3e82c417-1206-57e1-b5d2-5d8ac06c013a",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 1,
+    "grade": 2
+   },
+   {
+    "chunk_id": "75a84ce0-1007-527d-9986-6e68f15d3b1f",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "b8903995-34be-5a1c-92b6-e7fd5531e611",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 8,
+    "grade": 2
+   },
+   {
+    "chunk_id": "547d6ee4-a416-5145-978c-6d89aede47fc",
+    "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "648e3be4-5af3-55fa-96bf-ef28d1a4fb8f",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 13,
+    "grade": 1
+   },
+   {
+    "chunk_id": "99d4d6ae-ef9b-5493-acbd-45c5c390d087",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 20,
+    "grade": 2
+   },
+   {
+    "chunk_id": "949195e9-1691-5711-9cee-c7191a48d329",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 5,
+    "grade": 2
+   },
+   {
+    "chunk_id": "0e7cb1ff-92bd-5f43-bae0-deaf5795591d",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 7,
+    "grade": 2
+   },
+   {
+    "chunk_id": "d5a3094b-7a4d-5b92-bdd1-71356383acf0",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 9,
+    "grade": 2
+   },
+   {
+    "chunk_id": "93851b72-7c37-592d-bc0f-3c469307cbf4",
+    "document_id": "ec8d0143-2da9-5741-abe6-2f6ee7e59856",
+    "page": 15,
+    "grade": 1
+   },
+   {
+    "chunk_id": "2a28837f-5c98-5a5c-a666-be879c741cef",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 2,
+    "grade": 1
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q26",
+  "type": "graph",
+  "question": "What limitations do the authors of money laundering detection studies report about their own work?",
+  "reference_answer": "The normalisation study covers only three architectures and one node-level dataset, and names the missing graph transformers, temporal models and Elliptic2. The other studies say little about their own limits beyond future work.",
+  "judgements": [
+   {
+    "chunk_id": "eca41c4b-78dd-56bf-be6c-b7671af4484c",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "45db8990-b1a9-5bc3-9982-e275352f01fb",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4d37cb89-1074-5dab-95b5-fa6382ae3acf",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "07285f1c-cee3-5ef4-b61b-332545906119",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "f7a33af9-abe2-5bd5-9789-6b104eeaad4a",
+    "document_id": "6e259c8e-5f95-5fa3-b86e-438a992d78f7",
+    "page": 6,
+    "grade": 0
+   },
+   {
+    "chunk_id": "90d9a951-8e3b-5b14-9a1a-d684cbe4f6d3",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "0c5a200b-ba06-5d60-ac91-b6ad520d8338",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 17,
+    "grade": 0
+   },
+   {
+    "chunk_id": "1aabb221-100b-5805-92ab-e8995aef0e17",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "1224451c-380e-58c5-b189-de8504226bb8",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 9,
+    "grade": 0
+   },
+   {
+    "chunk_id": "1341b868-9a30-58f1-85de-72c9c09823b5",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "4c842404-f5eb-57fb-8106-8016b951ff5f",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 2,
+    "grade": 0
+   },
+   {
+    "chunk_id": "25262d62-76f5-5ef6-99bb-bd0821c1f500",
+    "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
+    "page": 4,
+    "grade": 0
+   },
+   {
+    "chunk_id": "c09eef00-02ad-5840-a699-5c4433880ee7",
+    "document_id": "a8ce12b8-e46b-5a8c-8547-648314de5368",
+    "page": 3,
+    "grade": 0
+   },
+   {
+    "chunk_id": "35d2ca4f-3f29-5f20-ac74-6d86711bb22b",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 12,
+    "grade": 2
+   },
+   {
+    "chunk_id": "d4f43df8-6001-54ca-83f9-3d088aa50aa3",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 10,
+    "grade": 0
+   },
+   {
+    "chunk_id": "7ba055d4-3be9-545f-ae36-300e3fa0d741",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "220867e7-057b-5673-80dd-5e40113f7fe6",
+    "document_id": "d5ffc82f-7fdf-5356-a32f-234490e8c9d2",
+    "page": 2,
+    "grade": 0
+   }
+  ],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q27",
+  "type": "unanswerable",
+  "question": "How well do large language models detect fraudulent insurance claims in medical images?",
+  "reference_answer": "The papers in the library do not answer this.",
+  "judgements": [],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q28",
+  "type": "unanswerable",
+  "question": "What inflation rate do these papers forecast for 2027?",
+  "reference_answer": "The papers in the library do not answer this.",
+  "judgements": [],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q29",
+  "type": "unanswerable",
+  "question": "How much did it cost the authors of CARE-GNN to train their model on cloud GPUs?",
+  "reference_answer": "The papers in the library do not answer this.",
+  "judgements": [],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ },
+ {
+  "id": "q30",
+  "type": "unanswerable",
+  "question": "Which quantum computing algorithm gives the best recall on the Elliptic dataset?",
+  "reference_answer": "The papers in the library do not answer this.",
+  "judgements": [],
+  "drafted_by": "claude-opus-5-6",
+  "reviewed_by": null,
+  "reviewed_at": null
+ }
 ]
