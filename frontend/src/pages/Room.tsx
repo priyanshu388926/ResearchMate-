@@ -416,7 +416,7 @@ function Exchange({
           </p>
           {answer.status === "insufficient_evidence" && (
             <p className="type-prose">
-              The selected papers do not contain enough evidence to answer this question.
+              No answer to this question passed the evidence checks. The papers may not cover it, or the model may have missed it.
             </p>
           )}
           {stated.length > 0 && <p className="type-prose">{stated.map(statement)}</p>}

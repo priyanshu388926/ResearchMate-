@@ -146,7 +146,7 @@ export function Review() {
                 </h2>
                 {section.status === "running" && <p role="status" className="type-mono text-clay">Reading the papers for this section…</p>}
                 {section.status !== "running" && section.statements.length === 0 && (
-                  <p className="type-prose text-soft">The papers do not contain enough evidence for this section.</p>
+                  <p className="type-prose text-soft">No statement for this section passed the evidence checks.</p>
                 )}
                 {section.withheld && <p className="type-small text-soft">Part of this section is hidden because you no longer have access to a paper it used.</p>}
                 <p className="type-prose">

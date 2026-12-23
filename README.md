@@ -63,7 +63,8 @@ gave a small improvement.
 **Answers.** Ten questions were answered by Qwen3 4B, a small model running on a CPU. It declined every
 unanswerable question, but it also failed to answer several answerable ones, and the checks removed many of
 its statements. The agent workflow did not beat the simple one with this model, and used more tokens and
-time. None of the instructions planted in papers was followed. A stronger model has not been measured yet.
+time. None of the instructions planted in papers was followed. With this model, literature reviews come out
+nearly empty for the same reason. A stronger model has not been measured yet.
 
 **These results are provisional.** A language model drafted the relevance labels, and a person has yet to
 confirm them. The [full report](evaluation/report.md) has every table and the conditions of each run.
