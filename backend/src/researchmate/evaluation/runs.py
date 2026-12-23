@@ -72,3 +72,9 @@ def load_run(
     folder = evaluation / "results" / name
     about = json.loads((folder / "about.json").read_text())
     return about, [json.loads(line) for line in (folder / "raw.jsonl").read_text().splitlines()]
+
+
+def finished_rows(name: str, evaluation: Path, *, resume: bool) -> list[dict[str, Any]]:
+    """What an interrupted run already has, if it should be continued."""
+    exists = (evaluation / "results" / name / "raw.jsonl").exists()
+    return load_run(name, evaluation)[1] if resume and exists else []

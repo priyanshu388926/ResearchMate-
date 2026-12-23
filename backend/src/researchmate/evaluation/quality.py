@@ -32,7 +32,7 @@ from researchmate.bootstrap import Services
 from researchmate.core.errors import ResearchMateError
 from researchmate.domain.ports import Embedder
 from researchmate.evaluation.dataset import read_questions
-from researchmate.evaluation.runs import describe, load_run, save_run
+from researchmate.evaluation.runs import describe, finished_rows, load_run, save_run
 from researchmate.generation.llm import LanguageModel, Usage
 from researchmate.infra.db.models import ChunkRow
 
@@ -99,7 +99,7 @@ async def run_ragas(services: Services, *, resume: bool = False) -> None:
         answers_commit=answers_about.get("commit"),
         answers_started_at=answers_about.get("started_at"),
     )
-    rows = load_run("ragas", folder)[1] if resume else []
+    rows = finished_rows("ragas", folder, resume=resume)
     done = {(row["system"], row["question"]) for row in rows}
     for answer in answers:
         question = questions[answer["question"]]

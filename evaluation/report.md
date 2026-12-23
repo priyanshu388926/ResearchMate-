@@ -62,3 +62,15 @@ NDCG@5 by type of question:
 | E5 Hybrid + rerank + graph | 5,880 | 8,264 | 0.2 | 0% |
 
 Passages that nobody judged count as irrelevant.
+
+### Reworded questions
+
+NDCG@5 when the same questions are typed with spelling mistakes, as bare keywords, or inside small talk.
+
+| System | original | typos | keywords | chatty |
+| --- | --- | --- | --- | --- |
+| E1 BM25 | 0.512 | 0.470 | 0.553 | 0.340 |
+| E2 Dense (BGE) | 0.512 | 0.441 | 0.509 | 0.525 |
+| E3 Hybrid (RRF) | 0.565 | 0.514 | 0.549 | 0.523 |
+| E4 Hybrid + rerank | 0.492 | 0.459 | 0.609 | 0.475 |
+| E5 Hybrid + rerank + graph | 0.536 | 0.461 | 0.612 | 0.461 |

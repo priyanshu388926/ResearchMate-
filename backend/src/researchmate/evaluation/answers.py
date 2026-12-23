@@ -8,7 +8,7 @@ import structlog
 from researchmate.bootstrap import Services
 from researchmate.core.errors import ResearchMateError
 from researchmate.evaluation.dataset import read_questions
-from researchmate.evaluation.runs import describe, load_run, save_run
+from researchmate.evaluation.runs import describe, finished_rows, save_run
 from researchmate.generation.llm import cost_usd
 from researchmate.research.models import Mode, ResearchSettings, ResearchTask, Step
 from researchmate.retrieval.config import PRESETS, PresetName
@@ -35,7 +35,7 @@ async def run_answers(
         language_model=services.settings.llm_model,
         systems={name: list(system) for name, system in SYSTEMS.items()},
     )
-    rows: list[dict[str, Any]] = load_run("answers", folder)[1] if resume else []
+    rows: list[dict[str, Any]] = finished_rows("answers", folder, resume=resume)
     done = {(row["system"], row["question"]) for row in rows if "error" not in row}
     rows = [row for row in rows if (row["system"], row["question"]) in done]
     for question in questions:
