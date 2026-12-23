@@ -9,6 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from researchmate.core.config import Settings
 from researchmate.documents.service import DocumentService
 from researchmate.domain.ports import LocalEmbedder, Reranker
+from researchmate.generation.entailment import NLIJudge, SupportJudge
+from researchmate.generation.llm import LanguageModel, create_language_model
+from researchmate.generation.service import AnswerWriter
+from researchmate.generation.verifier import CitationVerifier
 from researchmate.infra.embeddings import SentenceTransformerEmbedder
 from researchmate.infra.queue import JobQueue
 from researchmate.infra.reranker import CrossEncoderReranker
@@ -17,6 +21,10 @@ from researchmate.infra.search_index import ChunkIndex
 from researchmate.infra.storage import FileStorage
 from researchmate.ingestion.chunker import Chunker
 from researchmate.ingestion.pipeline import IngestionPipeline
+from researchmate.research.cache import AnswerCache
+from researchmate.research.direct import DirectWorkflow
+from researchmate.research.memory import SessionMemory
+from researchmate.research.service import ResearchService
 from researchmate.retrieval.local_bm25 import LocalBM25Retriever
 from researchmate.retrieval.pipeline import RetrievalPipeline
 from researchmate.retrieval.redis_search import DenseRetriever, RedisBM25Retriever
@@ -33,11 +41,18 @@ class Services:
     documents: DocumentService
     pipeline: IngestionPipeline
     retrieval: RetrievalPipeline
+    writer: AnswerWriter
+    research: ResearchService
 
 
 @asynccontextmanager
 async def open_services(
-    settings: Settings, *, embedder: LocalEmbedder | None = None, reranker: Reranker | None = None
+    settings: Settings,
+    *,
+    embedder: LocalEmbedder | None = None,
+    reranker: Reranker | None = None,
+    model: LanguageModel | None = None,
+    judge: SupportJudge | None = None,
 ) -> AsyncIterator[Services]:
     async with open_resources(settings) as resources:
         embedder = embedder or SentenceTransformerEmbedder(
@@ -65,33 +80,66 @@ async def open_services(
             prefix=settings.redis_prefix,
             reclaim_seconds=settings.job_reclaim_seconds,
         )
-        yield Services(
-            settings=settings,
-            resources=resources,
-            engine=resources.engine,
-            queue=queue,
-            index=index,
-            embedder=embedder,
-            documents=DocumentService(resources.engine, storage, queue, index, settings),
-            pipeline=IngestionPipeline(
-                settings=settings,
-                engine=resources.engine,
-                storage=storage,
-                chunker=chunker,
-                embedder=embedder,
-                index=index,
+        documents = DocumentService(resources.engine, storage, queue, index, settings)
+        retrieval = RetrievalPipeline(
+            redis_bm25=RedisBM25Retriever(resources.redis, index, resources.engine),
+            local_bm25=LocalBM25Retriever(resources.engine, index),
+            dense=DenseRetriever(
+                resources.redis,
+                index,
+                resources.engine,
+                embedder,
+                ef_runtime=settings.hnsw_ef_runtime,
             ),
-            retrieval=RetrievalPipeline(
-                redis_bm25=RedisBM25Retriever(resources.redis, index, resources.engine),
-                local_bm25=LocalBM25Retriever(resources.engine, index),
-                dense=DenseRetriever(
-                    resources.redis,
-                    index,
-                    resources.engine,
-                    embedder,
-                    ef_runtime=settings.hnsw_ef_runtime,
-                ),
-                reranker=reranker
-                or CrossEncoderReranker(settings.reranker_model, device=settings.model_device),
-            ),
+            reranker=reranker
+            or CrossEncoderReranker(settings.reranker_model, device=settings.model_device),
         )
+        model = model or create_language_model(settings)
+        verifier = CitationVerifier(
+            judge or NLIJudge(settings.entailment_model, device=settings.model_device),
+            threshold=settings.support_threshold,
+        )
+        writer = AnswerWriter(model, verifier, documents)
+        research = ResearchService(
+            resources.engine,
+            documents,
+            {"direct": DirectWorkflow(retrieval, writer)},
+            model,
+            AnswerCache(
+                resources.redis,
+                index,
+                embedder,
+                prefix=settings.redis_prefix,
+                threshold=settings.semantic_cache_threshold,
+                ttl_seconds=int(settings.answer_cache_hours * 3600),
+            ),
+            SessionMemory(
+                resources.redis,
+                prefix=settings.redis_prefix,
+                ttl_seconds=int(settings.session_memory_hours * 3600),
+            ),
+            settings,
+        )
+        try:
+            yield Services(
+                settings=settings,
+                resources=resources,
+                engine=resources.engine,
+                queue=queue,
+                index=index,
+                embedder=embedder,
+                documents=documents,
+                pipeline=IngestionPipeline(
+                    settings=settings,
+                    engine=resources.engine,
+                    storage=storage,
+                    chunker=chunker,
+                    embedder=embedder,
+                    index=index,
+                ),
+                retrieval=retrieval,
+                writer=writer,
+                research=research,
+            )
+        finally:
+            await research.close()

@@ -12,9 +12,12 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from pydantic import BaseModel
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
+from researchmate.generation.entailment import Verdict
+from researchmate.generation.llm import Usage
 from researchmate.ingestion.worker import Worker
 
 BACKEND = Path(__file__).parents[1]
@@ -115,3 +118,53 @@ def run_alembic(*arguments: str, database: str) -> None:
         check=True,
         env={**os.environ, "RM_POSTGRES_DB": database},
     )
+
+
+YES = Verdict(supports=0.95, contradicts=0.01)
+
+
+class FixedJudge:
+    """Returns the given verdicts in order and then repeats the last one."""
+
+    def __init__(self, *verdicts: Verdict) -> None:
+        self._verdicts = list(verdicts)
+
+    async def judge(self, pairs: Sequence[tuple[str, str]]) -> list[Verdict]:
+        return [
+            self._verdicts.pop(0) if len(self._verdicts) > 1 else self._verdicts[0] for _ in pairs
+        ]
+
+
+class ScriptedModel:
+    """A language model that quotes the first source, or replies as a test tells it to."""
+
+    model_id = "test/scripted"
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+        # Replies to use before falling back to quoting. An exception is raised.
+        self.replies: list[dict[str, Any] | Exception] = []
+
+    async def complete[T: BaseModel](
+        self, *, system: str, user: str, schema: type[T], max_tokens: int
+    ) -> tuple[T, Usage]:
+        self.calls.append((schema.__name__, user))
+        usage = Usage(input_tokens=len(user.split()), output_tokens=10, calls=1, milliseconds=1)
+        if schema.__name__ == "Rewritten":
+            question = user.rsplit("Last question: ", 1)[1]
+            return schema.model_validate({"question": f"{question} (card fraud)"}), usage
+        reply: dict[str, Any] | Exception = (
+            self.replies.pop(0) if self.replies else self._quote(user)
+        )
+        if isinstance(reply, Exception):
+            raise reply
+        return schema.model_validate(reply), usage
+
+    @staticmethod
+    def _quote(prompt: str) -> dict[str, Any]:
+        found = re.search(r'<source number="1"[^>]*>\n(.*?)\n</source>', prompt, re.DOTALL)
+        assert found
+        sentence = found.group(1).split(".")[0]
+        citation = {"source": 1, "quote": sentence}
+        claim = {"text": f"{sentence}.", "kind": "source", "citations": [citation]}
+        return {"answerable": True, "claims": [claim]}

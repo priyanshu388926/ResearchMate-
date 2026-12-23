@@ -20,7 +20,7 @@ from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from researchmate.domain.models import DocumentStatus, JobStatus, SectionKind, Visibility
+from researchmate.domain.models import DocumentStatus, JobStatus, RunStatus, SectionKind, Visibility
 
 
 class Base(DeclarativeBase):
@@ -137,4 +137,32 @@ class IngestionJobRow(Base):
     error_code: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+
+
+class ResearchRunRow(Base):
+    """One question and what the workflow did with it."""
+
+    __tablename__ = "research_runs"
+    __table_args__ = (
+        _one_of("status", RunStatus),
+        Index(None, "user_id", "created_at"),
+        Index(None, "conversation_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    # Follow-up questions share the ID of the first question's conversation.
+    conversation_id: Mapped[uuid.UUID]
+    question: Mapped[str] = mapped_column(Text)
+    settings: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(String(16), server_default=RunStatus.RUNNING)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    # The run whose answer was reused, when the cache had one.
+    cached_from: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("research_runs.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     finished_at: Mapped[datetime | None]

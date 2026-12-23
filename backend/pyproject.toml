@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "argon2-cffi>=25.1",
     "alembic>=1.20",
+    "anthropic>=2.25",
     "asyncpg>=0.32",
     "fastapi>=0.168",
     "httpx>=0.28",

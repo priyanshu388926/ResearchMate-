@@ -16,7 +16,15 @@ from researchmate.bootstrap import Services, open_services
 from researchmate.core.config import Settings, get_settings
 from researchmate.infra.resources import Resources
 from researchmate.ingestion.worker import Worker
-from support import SignUp, WordEmbedder, WordOverlapReranker, run_alembic
+from support import (
+    YES,
+    FixedJudge,
+    ScriptedModel,
+    SignUp,
+    WordEmbedder,
+    WordOverlapReranker,
+    run_alembic,
+)
 
 
 async def _admin(base: Settings, statement: str) -> None:
@@ -86,9 +94,22 @@ def worker(services: Services) -> Worker:
 
 
 @pytest.fixture
-async def sign_up(settings: Settings, services: Services) -> AsyncIterator[SignUp]:
+def model() -> ScriptedModel:
+    return ScriptedModel()
+
+
+@pytest.fixture
+async def sign_up(
+    settings: Settings, services: Services, model: ScriptedModel
+) -> AsyncIterator[SignUp]:
     """Create accounts and return one signed-in client for each."""
-    app = create_app(settings, embedder=WordEmbedder(), reranker=WordOverlapReranker())
+    app = create_app(
+        settings,
+        embedder=WordEmbedder(),
+        reranker=WordOverlapReranker(),
+        model=model,
+        judge=FixedJudge(YES),
+    )
     clients: list[httpx.AsyncClient] = []
 
     async def create(name: str) -> httpx.AsyncClient:

@@ -207,6 +207,13 @@ class DocumentService:
             )
             return {row.id: PaperSummary.model_validate(row) for row in rows}
 
+    async def readable_ids(self, user_id: UUID, document_ids: Collection[UUID]) -> set[UUID]:
+        async with AsyncSession(self._engine) as session:
+            rows = await session.scalars(
+                select(DocumentRow.id).where(DocumentRow.id.in_(document_ids), readable_by(user_id))
+            )
+            return set(rows)
+
     async def file_path(self, user_id: UUID, document_id: UUID) -> Path:
         async with AsyncSession(self._engine) as session:
             await self._readable(session, user_id, document_id)

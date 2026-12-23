@@ -3,7 +3,7 @@
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -73,6 +73,34 @@ class Settings(BaseSettings):
     reranker_model: str = "BAAI/bge-reranker-base"
     # Higher finds closer vectors but is slower.
     hnsw_ef_runtime: int = Field(default=200, ge=10, le=4096)
+
+    # "none" keeps search and the library working without a language model.
+    llm_provider: Literal["none", "anthropic", "chat_completions"] = "none"
+    llm_model: str = "claude-opus-5-6"
+    llm_api_key: SecretStr | None = None
+    # Only for "chat_completions". The default is Ollama's address.
+    llm_base_url: str = "http://localhost:11434/v1"
+    # Extra fields for the request, as JSON. Qwen3 on Ollama needs {"reasoning_effort": "none"}
+    # to answer without a long hidden reasoning phase.
+    llm_extra_body: dict[str, Any] = Field(default_factory=dict)
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    llm_timeout_seconds: float = Field(default=180, gt=0)
+    # US dollars per million tokens. Leave empty if unknown; costs are then not reported.
+    llm_input_price: float | None = Field(default=None, ge=0)
+    llm_output_price: float | None = Field(default=None, ge=0)
+
+    entailment_model: str = "cross-encoder/nli-deberta-v3-base"
+    support_threshold: float = Field(default=0.5, ge=0, le=1)
+    # How many passages the language model reads.
+    answer_passages: int = Field(default=6, ge=1, le=30)
+
+    # Questions one API process works on at the same time.
+    research_concurrency: int = Field(default=2, ge=1)
+    research_timeout_seconds: float = Field(default=900, gt=0)
+    answer_cache_hours: float = Field(default=24, ge=0)
+    # Cosine similarity above which two questions share an answer. See docs/decisions.md.
+    semantic_cache_threshold: float = Field(default=0.96, ge=0.5, le=1)
+    session_memory_hours: float = Field(default=24, gt=0)
 
     job_max_attempts: int = Field(default=3, ge=1)
     # A job whose worker has been silent this long is given to another worker.

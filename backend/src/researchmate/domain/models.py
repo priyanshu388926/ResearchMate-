@@ -32,6 +32,12 @@ class JobStatus(StrEnum):
     FAILED = "failed"
 
 
+class RunStatus(StrEnum):
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
 class SectionKind(StrEnum):
     BODY = "body"
     # Kept for the citation graph, but excluded from search: a bibliography matches
