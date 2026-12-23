@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "@fontsource-variable/lora/wght.css";
+@import "@fontsource-variable/lora/wght-italic.css";
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Tokens of the "Research Atelier" design. */
+@theme {
+  --color-*: initial;
+  --color-ivory: #f5f3ed;
+  --color-paper: #fffdf8;
+  --color-low: #f3f1eb;
+  --color-high: #eae7df;
+  --color-ink: #292b27;
+  --color-soft: #5c6058;
+  --color-line: #ddd9ce;
+  --color-outline: #757870;
+  --color-olive: #53634b;
+  --color-olive-dark: #3c4b35;
+  --color-olive-pale: #e4f6d7;
+  --color-terracotta: #b77b5c;
+  --color-clay: #865135;
+  --color-clay-pale: #ffede6;
+  --color-error: #9d4232;
+  --color-error-pale: #ffedea;
+
+  --font-serif: "Lora Variable", Georgia, serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+}
+
+@utility type-display {
+  font: 500 36px/44px var(--font-serif);
+  letter-spacing: -0.5px;
+}
+@utility type-headline-lg {
+  font: 500 28px/36px var(--font-serif);
+  letter-spacing: -0.25px;
+}
+@utility type-headline-md {
+  font: 500 22px/30px var(--font-serif);
+  letter-spacing: -0.15px;
+}
+@utility type-headline-sm {
+  font: 600 18px/26px var(--font-serif);
+}
+@utility type-title {
+  font: 600 14px/20px var(--font-sans);
+}
+@utility type-prose {
+  font: 400 17px/28px var(--font-serif);
+}
+@utility type-quote {
+  font: 400 14px/21px var(--font-serif);
+}
+@utility type-body {
+  font: 400 14px/22px var(--font-sans);
+}
+@utility type-small {
+  font: 400 13px/19px var(--font-sans);
+}
+@utility type-label {
+  font: 500 14px/20px var(--font-sans);
+  letter-spacing: 0.1px;
+}
+@utility type-label-sm {
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.2px;
+}
+@utility type-mono {
+  font: 400 12px/16px var(--font-mono);
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  body {
+    @apply bg-ivory text-ink type-body;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--color-olive-pale);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+/* pdf.js puts transparent text over the page image, so it can be selected and marked. */
+.text-layer {
+  position: absolute;
+  inset: 0;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.text-layer > :not(.markedContent),
+.text-layer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.text-layer .markedContent {
+  display: contents;
+}
+.text-layer .quoted {
+  background: rgb(183 123 92 / 0.32);
+}

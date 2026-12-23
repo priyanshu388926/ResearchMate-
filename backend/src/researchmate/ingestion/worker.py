@@ -10,7 +10,7 @@ import structlog
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from researchmate.bootstrap import open_services
+from researchmate.bootstrap import Services, open_services
 from researchmate.core.config import get_settings
 from researchmate.core.logging import configure_logging
 from researchmate.domain.models import DocumentStatus, JobKind, JobStatus
@@ -181,6 +181,32 @@ class Worker:
                 )
 
 
+async def run_workers(services: Services, stop: asyncio.Event) -> None:
+    """Process both queues until `stop` is set."""
+    attempts = services.settings.job_max_attempts
+    await services.index.ensure()
+    ingest = Worker(
+        services.engine,
+        services.queue,
+        services.pipeline,
+        attempts,
+        followed_by=services.enrich_queue,
+    )
+    enrich = Worker(
+        services.engine,
+        services.enrich_queue,
+        services.enrichment,
+        attempts,
+        kind=JobKind.ENRICH,
+    )
+    log.info("worker_ready")
+    # Reading facts is slow, so it must not hold up newly uploaded papers.
+    async with asyncio.TaskGroup() as group:
+        group.create_task(ingest.run(stop))
+        group.create_task(enrich.run(stop))
+    log.info("worker_stopped")
+
+
 async def main() -> None:
     settings = get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
@@ -188,27 +214,7 @@ async def main() -> None:
     for name in (signal.SIGINT, signal.SIGTERM):
         asyncio.get_running_loop().add_signal_handler(name, stop.set)
     async with open_services(settings) as services:
-        await services.index.ensure()
-        ingest = Worker(
-            services.engine,
-            services.queue,
-            services.pipeline,
-            settings.job_max_attempts,
-            followed_by=services.enrich_queue,
-        )
-        enrich = Worker(
-            services.engine,
-            services.enrich_queue,
-            services.enrichment,
-            settings.job_max_attempts,
-            kind=JobKind.ENRICH,
-        )
-        log.info("worker_ready")
-        # Reading facts is slow, so it must not hold up newly uploaded papers.
-        async with asyncio.TaskGroup() as group:
-            group.create_task(ingest.run(stop))
-            group.create_task(enrich.run(stop))
-    log.info("worker_stopped")
+        await run_workers(services, stop)
 
 
 if __name__ == "__main__":

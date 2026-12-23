@@ -55,6 +55,8 @@ class Outline(BaseModel):
 class Statement(BaseModel):
     """One sentence with its evidence. `checked` is false after the reader changes the text."""
 
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     id: UUID = Field(default_factory=uuid4)
     text: str = Field(max_length=5000)
     kind: ClaimKind = ClaimKind.SOURCE
@@ -63,6 +65,8 @@ class Statement(BaseModel):
 
 
 class ReviewSection(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     id: UUID = Field(default_factory=uuid4)
     heading: str = Field(max_length=300)
     question: str = Field(max_length=2000)

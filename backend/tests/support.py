@@ -1,5 +1,6 @@
-"""Shared test helpers: PDF drawing, a fast embedder and migrations."""
+"""Shared test helpers: PDF drawing, stand-ins for the models and separate databases."""
 
+import asyncio
 import hashlib
 import io
 import os
@@ -7,15 +8,21 @@ import re
 import subprocess
 import sys
 import uuid
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 import httpx
+from neo4j import AsyncGraphDatabase
 from pydantic import BaseModel
+from redis.asyncio import Redis
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from researchmate.core.config import Settings, get_settings
 from researchmate.generation.entailment import Verdict
 from researchmate.generation.llm import Usage
 from researchmate.ingestion.worker import Worker
@@ -39,9 +46,9 @@ def make_pdf(pages: Sequence[Page], *, title: str = "", password: str | None = N
     }
     for page in pages:
         y = 800
-        for style, text in page:
+        for style, line in page:
             canvas.setFont(*fonts[style])
-            canvas.drawString(50, 30 if style == "footer" else y, text)
+            canvas.drawString(50, 30 if style == "footer" else y, line)
             y -= 24 if style == "title" else 14
         canvas.showPage()
     canvas.save()
@@ -206,3 +213,56 @@ class ScriptedModel:
         citation = {"source": 1, "quote": sentence}
         claim = {"text": f"{sentence}.", "kind": "source", "citations": [citation]}
         return {"answerable": True, "claims": [claim]}
+
+
+async def _admin(base: Settings, statement: str) -> None:
+    engine = create_async_engine(base.postgres_url, isolation_level="AUTOCOMMIT")
+    async with engine.connect() as connection:
+        await connection.execute(text(statement))
+    await engine.dispose()
+
+
+async def _clear_redis(base: Settings, prefix: str) -> None:
+    async with Redis(
+        host=base.redis_host,
+        port=base.redis_port,
+        password=base.redis_password.get_secret_value(),
+        decode_responses=True,
+    ) as redis:
+        for name in await redis.execute_command("FT._LIST"):
+            if name.startswith(prefix):
+                await redis.execute_command("FT.DROPINDEX", name)
+        async for key in redis.scan_iter(f"{prefix}:*", count=1000):
+            await redis.delete(key)
+
+
+async def _clear_graph(base: Settings, space: str) -> None:
+    auth = (base.neo4j_user, base.neo4j_password.get_secret_value())
+    async with AsyncGraphDatabase.driver(base.neo4j_uri, auth=auth) as driver:
+        await driver.execute_query("MATCH (e:Entity {space: $space}) DETACH DELETE e", space=space)
+
+
+@contextmanager
+def isolated_settings(storage: Path) -> Iterator[Settings]:
+    """A database, Redis prefix and graph of their own, which are deleted afterwards."""
+    base = get_settings()
+    name = f"rm_test_{uuid.uuid4().hex[:12]}"
+    asyncio.run(_admin(base, f"CREATE DATABASE {name}"))
+    try:
+        run_alembic("upgrade", "head", database=name)
+        yield base.model_copy(
+            update={
+                "postgres_db": name,
+                "redis_prefix": name,
+                "storage_dir": storage,
+                "embedding_model": WordEmbedder.model_id,
+                "embedding_dimensions": WordEmbedder.dimensions,
+                "chunk_size": 64,
+                "chunk_overlap": 12,
+                "job_reclaim_seconds": 0.3,
+            }
+        )
+    finally:
+        asyncio.run(_admin(base, f"DROP DATABASE {name} WITH (FORCE)"))
+        asyncio.run(_clear_redis(base, name))
+        asyncio.run(_clear_graph(base, name))
