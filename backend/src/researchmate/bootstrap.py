@@ -25,6 +25,8 @@ from researchmate.infra.search_index import ChunkIndex
 from researchmate.infra.storage import FileStorage
 from researchmate.ingestion.chunker import Chunker
 from researchmate.ingestion.pipeline import IngestionPipeline
+from researchmate.research.agents import AgentWorkflow
+from researchmate.research.analyst import FactAnalyst
 from researchmate.research.cache import AnswerCache
 from researchmate.research.direct import DirectWorkflow
 from researchmate.research.memory import SessionMemory
@@ -118,7 +120,15 @@ async def open_services(
         research = ResearchService(
             resources.engine,
             documents,
-            {"direct": DirectWorkflow(retrieval, writer)},
+            {
+                "direct": DirectWorkflow(retrieval, writer),
+                "agents": AgentWorkflow(
+                    retrieval,
+                    writer,
+                    model,
+                    FactAnalyst(resources.engine, documents, model, verifier),
+                ),
+            },
             model,
             AnswerCache(
                 resources.redis,

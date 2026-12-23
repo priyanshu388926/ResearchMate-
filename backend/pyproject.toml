@@ -23,6 +23,7 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1",
     "structlog>=26.1",
     "uvicorn>=0.35",
+    "langgraph>=1.3.6",
 ]
 
 # Declared now so the lock file proves the whole stack resolves together.

@@ -136,6 +136,9 @@ class FixedJudge:
         ]
 
 
+_FINISH: dict[str, Any] = {"tool": "finish", "query": "", "sources": [1]}
+
+
 class ScriptedModel:
     """A language model that quotes the first source, or replies as a test tells it to."""
 
@@ -145,6 +148,8 @@ class ScriptedModel:
         self.calls: list[tuple[str, str]] = []
         # Replies to use before falling back to quoting. An exception is raised.
         self.replies: list[dict[str, Any] | Exception] = []
+        # What the research agent does. After these, it finishes.
+        self.tool_calls: list[dict[str, Any] | Exception] = []
         # One real quote and one invented one, both from the paper made by `paper()`.
         self.reading: dict[str, Any] = {
             "approach": {
@@ -173,6 +178,11 @@ class ScriptedModel:
         if schema.__name__ == "Rewritten":
             question = user.rsplit("Last question: ", 1)[1]
             return schema.model_validate({"question": f"{question} (card fraud)"}), usage
+        if schema.__name__ == "ToolCall":
+            call = self.tool_calls.pop(0) if self.tool_calls else _FINISH
+            if isinstance(call, Exception):
+                raise call
+            return schema.model_validate(call), usage
         if schema.__name__ == "PaperReading":
             return schema.model_validate(self.reading), usage
         reply: dict[str, Any] | Exception = (
@@ -186,7 +196,7 @@ class ScriptedModel:
     def _quote(prompt: str) -> dict[str, Any]:
         found = re.search(r'<source number="1"[^>]*>\n(.*?)\n</source>', prompt, re.DOTALL)
         assert found
-        sentence = found.group(1).split(".")[0]
+        sentence = found.group(1).split(". ")[0].rstrip(".")
         citation = {"source": 1, "quote": sentence}
         claim = {"text": f"{sentence}.", "kind": "source", "citations": [citation]}
         return {"answerable": True, "claims": [claim]}
