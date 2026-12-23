@@ -236,6 +236,8 @@ def _render(report: EvaluationReport) -> list[str]:
             "NDCG@5 when the same questions are typed with spelling mistakes, as bare keywords, or "
             "inside small talk.",
             _table(rows),
+            "Passages were labelled for the original wording only. A good passage that appears only "
+            "for a reworded question counts as irrelevant, so the drops are upper estimates.",
         ]
     if report.answers:
         parts += _answers(report.answers.results, report.answers.about)
