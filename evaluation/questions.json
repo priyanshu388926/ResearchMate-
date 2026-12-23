@@ -278,6 +278,12 @@
     "document_id": "0b187376-4229-53fe-b1db-6327dd3176ab",
     "page": 3,
     "grade": 0
+   },
+   {
+    "chunk_id": "e1c4186f-4931-5fa6-bf45-99616dafba30",
+    "document_id": "3a63cd91-127d-5f7e-90bc-1462097d4309",
+    "page": 1,
+    "grade": 2
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -568,6 +574,12 @@
     "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
     "page": 11,
     "grade": 0
+   },
+   {
+    "chunk_id": "996e18ef-8f1c-5c18-a560-9c3ea62286ba",
+    "document_id": "264b74f2-d45b-53fb-ba10-2dda45219a14",
+    "page": 8,
+    "grade": 1
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -871,6 +883,12 @@
     "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
     "page": 2,
     "grade": 1
+   },
+   {
+    "chunk_id": "233621d4-72fc-50b5-9a09-954d000152ae",
+    "document_id": "526f81be-3892-5d61-b6cb-be0bc52595e3",
+    "page": 4,
+    "grade": 1
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -1120,6 +1138,12 @@
     "document_id": "40e8ef65-fe20-5dd5-8247-a4439f234c99",
     "page": 2,
     "grade": 0
+   },
+   {
+    "chunk_id": "9cd99215-f61c-5d14-81ef-259f4a8ceb26",
+    "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
+    "page": 3,
+    "grade": 0
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -1328,6 +1352,18 @@
     "document_id": "7d4ba4af-f77d-5984-8e3e-0568be869953",
     "page": 6,
     "grade": 0
+   },
+   {
+    "chunk_id": "0eff27b3-08f5-5093-a6df-f07d8963e3fc",
+    "document_id": "e876f928-1edd-55d3-bea7-57f061deea0a",
+    "page": 4,
+    "grade": 1
+   },
+   {
+    "chunk_id": "fff3e9f6-3570-5f7e-92f2-9e25fbb71a3b",
+    "document_id": "c79c58c3-493d-5aa7-b01c-313e2b6f9073",
+    "page": 9,
+    "grade": 1
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -1542,6 +1578,12 @@
     "document_id": "30705f86-44a2-5f95-a7ff-00b0778fe2f5",
     "page": 3,
     "grade": 2
+   },
+   {
+    "chunk_id": "51c172f8-4493-5678-928a-94f94fac68ca",
+    "document_id": "584f1bd2-0b98-5fa8-920c-15a8fee24706",
+    "page": 6,
+    "grade": 1
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -1738,6 +1780,18 @@
     "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
     "page": 1,
     "grade": 2
+   },
+   {
+    "chunk_id": "e1957786-a7a0-5e7b-a821-102d4cc0a45c",
+    "document_id": "dbff1dc9-446b-5e74-8252-0730241b7f48",
+    "page": 1,
+    "grade": 0
+   },
+   {
+    "chunk_id": "179217f0-5a4a-53dc-9a7b-50152c6e6cb2",
+    "document_id": "859b0b59-d118-58eb-b09c-f3e30c1142b2",
+    "page": 1,
+    "grade": 0
    }
   ],
   "drafted_by": "claude-opus-5-6",
@@ -2187,6 +2241,12 @@
     "chunk_id": "2a28837f-5c98-5a5c-a666-be879c741cef",
     "document_id": "05c6ad85-0af9-57df-8a14-47789f9fe231",
     "page": 2,
+    "grade": 1
+   },
+   {
+    "chunk_id": "7090dff5-b942-5f67-993f-2a521c368935",
+    "document_id": "32aeb1a9-5b1c-53d0-a3f8-389a1dc42a61",
+    "page": 13,
     "grade": 1
    }
   ],

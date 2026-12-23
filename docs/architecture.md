@@ -1,7 +1,8 @@
 # Architecture
 
 ResearchMate AI answers research questions from a library of papers, shows the page behind each claim,
-and measures how well it does so. This document covers the whole planned system. Only Phase 1 is built.
+and measures how well it does so. This document describes the parts
+and how they work together. [Decisions](decisions.md) explains why.
 
 ## System overview
 
@@ -19,6 +20,7 @@ flowchart LR
     W --> P
     W --> R
     W --> N
+    W --> LLM
     E[Evaluation runner] --> RET
     E --> WF
 ```
@@ -26,7 +28,7 @@ flowchart LR
 | Store | Holds | If lost |
 | --- | --- | --- |
 | PostgreSQL | Users, documents, permissions, chunks, job status, experiment records | Restore from backup |
-| Redis | Search index, vectors, job queue, caches, session memory | Rebuild the index; sessions are lost |
+| Redis | Search index, vectors, job queues, answer cache, session memory | Rebuild the index; sessions are lost |
 | Neo4j | Papers, methods, datasets, metrics, findings, limitations | Rebuild from chunks |
 
 ## How a paper is ingested
@@ -35,7 +37,8 @@ flowchart LR
 2. The worker extracts text with page numbers and detects section headings.
 3. The chunker splits within sections. Size and overlap are settings.
 4. Chunks go to PostgreSQL first, then embeddings and text go to Redis.
-5. Graph extraction runs last, so a paper becomes searchable before its graph is ready.
+5. Reading facts for the graph is a separate job, so a paper is searchable within seconds even when a local
+   model needs minutes to read it.
 
 Each step is recorded on the job. A step can be repeated safely because IDs are derived from content.
 
@@ -43,41 +46,38 @@ Each step is recorded on the job. A step can be repeated safely because IDs are 
 
 ```mermaid
 flowchart TD
-    Q[Question and user] --> PL{Simple or multi-step?}
-    PL -- simple --> S
-    PL -- multi-step --> D[Split into sub-questions] --> S
-    S[BM25 + dense + graph, in parallel] --> F[Weighted RRF, duplicates removed]
-    F --> X[Cross-encoder reranking]
-    X --> G{Enough evidence?}
-    G -- no, tries left --> RW[Rewrite query] --> S
-    G -- no, limit reached --> I[Insufficient-evidence reply]
-    G -- yes --> A[Analysis: structured claims with chunk IDs]
-    A --> V[Review: verify each claim]
-    V -- unsupported claims --> RP[Remove or repair once] --> V
-    V -- supported --> O[Answer with citations]
+    Q[Question] --> CA{Answered before, for this user?}
+    CA -- yes --> O
+    CA -- no --> RS[Resolve follow-up questions]
+    RS --> S[BM25 + dense + graph, in parallel]
+    S --> F[Weighted RRF] --> X[Cross-encoder reranking]
+    X --> AS{Research agent: enough?}
+    AS -- no --> S
+    AS -- comparison --> AN[Analysis agent: facts per paper]
+    AS -- yes --> W
+    AN --> W[Write claims with quotes]
+    W --> V[Review agent: check every citation]
+    V -- some rejected, first time --> W
+    V -- nothing left, one search so far --> S
+    V -- done --> O[Answer, or insufficient evidence]
 ```
 
-**Retrieval agent.** Fusion, deduplication and reranking are plain functions. The model only chooses
-tools and rewrites queries.
+The direct workflow follows the same path without the research and analysis agents. Both have fixed limits
+on searches and repairs, and save every step with its duration.
 
-**Analysis agent.** Returns structured claims, each with chunk IDs and a label: stated by the source, or
-interpreted by the model. It also extracts methods, datasets, metrics and limitations.
+A citation is checked from cheapest to most expensive:
 
-**Review agent.** Checks each citation from cheapest to most expensive:
+1. The source number is one the model was given. Title and page come from the database.
+2. The quote is in the passage.
+3. Every number in the claim is in the cited passages.
+4. An entailment model agrees that the passage supports the claim.
 
-1. The chunk exists, was retrieved for this question, and the user may read it.
-2. The cited title and page match the stored chunk.
-3. The quoted text appears in the chunk.
-4. The chunk supports the claim, judged by an entailment model or an LLM.
-
-Steps 1 to 3 are exact. Step 4 is a model judgement, so its accuracy is itself measured against human
-labels. The workflow has fixed iteration limits, and each step is recorded in a trace.
+Steps 1 to 3 are exact. Step 4 is a model judgement and can be wrong.
 
 ## Knowledge graph
 
-Every relationship extracted by a model stores its chunk ID, page, supporting quote, extractor version
-and confidence, and is marked `extracted`. A relationship whose quote is not found in the chunk is
-rejected. The graph finds passages; answers cite the passages and never the graph itself.
+Every relationship stores its passage, page, supporting quote, extractor and confidence. One whose quote is
+not found in the passage is rejected. The graph finds passages; answers cite the passages and never the graph itself.
 
 ## Access control and caching
 
@@ -91,11 +91,11 @@ rejected. The graph finds passages; answers cite the passages and never the grap
 ## Security
 
 - Paper text is untrusted. It is passed to models as delimited data, and the tools the agents can call
-  are read-only, so injected instructions cannot change anything. Phase 8 includes a set of poisoned PDFs.
+  are read-only, so injected instructions cannot change anything. `make evaluate-answers` plants instructions
+  in passages and counts how often answers follow them.
 - Logs drop document text, questions, answers and credentials, and omit query strings and traceback
   variables. This works by field name, so developers must not put content in log messages.
-- Sending text to a hosted LLM shares it with that provider. A document can be marked local-only, which
-  restricts it to a local model.
+- A hosted language model receives the passages it reads. With a local model, nothing leaves the computer.
 
 ## Evaluation
 
@@ -113,42 +113,49 @@ charts are generated only from those files.
 
 Three rules keep the comparison fair:
 
-- Questions are split into a tuning set and a test set. Weights and parameters are chosen on the first.
+- Nothing was tuned on these questions: fusion weights are equal and other parameters keep common defaults.
 - Differences are reported with confidence intervals, because a small question set is noisy.
 - Labels are pooled from all retrievers, so passages found only by one method are still judged.
 
-Relevance labels need a person. Models may draft questions, but a label counts only after human review.
-Labelling starts in Phase 3, so it does not hold up Phase 8.
+Answers are measured separately: supported claims, citation precision and recall, declined questions, tokens,
+latency, cost, Ragas scores and planted instructions. The results are in
+[the report](../evaluation/report.md).
 
 ## Folder structure
 
 ```text
 researchmate-ai/
-├── docker-compose.yml
-├── Makefile
+├── docker-compose.yml, Makefile
+├── corpus/                  list of demonstration papers with checksums
 ├── docs/
+├── evaluation/              questions, labels, raw results, report and charts
 ├── backend/
 │   ├── migrations/          database schema history
 │   ├── src/researchmate/
 │   │   ├── domain/          types, IDs and interfaces; no infrastructure imports
 │   │   ├── core/            configuration, logging, errors
-│   │   ├── infra/           PostgreSQL, Redis and Neo4j adapters
+│   │   ├── infra/           PostgreSQL and Redis adapters
 │   │   ├── api/             HTTP routes and middleware
-│   │   ├── ingestion/       Phase 2: parsing, chunking, embedding, worker
-│   │   ├── retrieval/       Phases 3-4: BM25, dense, fusion, reranking
-│   │   ├── generation/      Phase 5: LLM client, answers, citation checks
-│   │   ├── graph/           Phase 6: extraction and graph retrieval
-│   │   ├── agents/          Phase 7: LangGraph workflow
-│   │   └── evaluation/      Phase 8: metrics and experiment runner
+│   │   ├── security/        passwords and login tokens
+│   │   ├── documents/       papers, sharing and permissions
+│   │   ├── ingestion/       parsing, chunking, embedding, worker
+│   │   ├── retrieval/       BM25, dense search, fusion, reranking
+│   │   ├── generation/      language model clients, claims, citation checks
+│   │   ├── graph/           fact extraction, Neo4j, graph retrieval
+│   │   ├── research/        direct and agent workflows, cache, conversations
+│   │   ├── reviews/         literature reviews
+│   │   ├── workspace/       notes, reading progress, collections
+│   │   ├── evaluation/      metrics, experiments, report
+│   │   └── tools/           corpus loader, API description
 │   └── tests/               unit and integration
-└── frontend/                Phase 9: React, TypeScript, Tailwind CSS
+└── frontend/
+    ├── src/                 api (generated types), lib, components, pages
+    └── e2e/                 browser and accessibility tests
 ```
-
-Folders marked with a later phase do not exist yet.
 
 ## Dependencies
 
-All of these resolve together in `backend/uv.lock`, including the ones installed in later phases.
+Exact versions are in `backend/uv.lock` and `frontend/package-lock.json`.
 
 | Need | Choice | Version |
 | --- | --- | --- |
@@ -158,21 +165,21 @@ All of these resolve together in `backend/uv.lock`, including the ones installed
 | Graph | Neo4j Community, Python driver | 5.26, 6.4 |
 | Models | PyTorch, Transformers, Sentence Transformers | 2.16, 5.27, 6.3 |
 | Agents | LangGraph | 1.3 |
-| Evaluation | Ragas, pandas, NumPy, scikit-learn | Ragas 0.4 |
+| Evaluation | Ragas, pandas, NumPy, Matplotlib; scikit-learn to check our NDCG | Ragas 0.4 |
 | Logging | structlog | 26.1 |
+| Frontend | React, Vite, Tailwind CSS, TanStack Query, pdf.js | 19, 8, 4, 5, 6 |
 
 ## Hardware trade-offs
 
-The development machine is an Apple Silicon Mac. Its memory size is not known yet.
+The system is meant to run on one laptop.
 
 - **Embeddings:** start with `BAAI/bge-small-en-v1.5` (384 dimensions). It is quick on a laptop.
-  Larger BGE models are a settings change plus an index rebuild, and make a useful extra experiment.
-- **Reranker:** start with `BAAI/bge-reranker-base`. `bge-reranker-v2-m3` is larger and slower. Phase 4
-  will measure both.
+  Larger BGE models are a settings change plus an index rebuild.
+- **Reranker:** `BAAI/bge-reranker-base`, the slowest part of search on a CPU. `RM_RERANKER_MODEL` accepts
+  another, such as the larger `bge-reranker-v2-m3`, which has not been measured here.
 - **LLM:** one interface for a hosted API and for a local model through Ollama. A small local model costs
   nothing per query but is likely to be weaker at graph extraction and claim checking.
-- **Ragas:** its generation metrics call an LLM many times per question, so the cost is estimated before
-  each full run.
+- **Ragas:** its metrics call the language model many times per answer, so they run as a separate step.
 
 ## Milestones
 

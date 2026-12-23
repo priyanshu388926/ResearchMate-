@@ -115,3 +115,82 @@ on the demonstration corpus (24 sampled queries), so the default is 200. An exac
 this size, but not for a large collection.
 
 **Cost:** slightly slower vector search.
+
+## 13. An answer is a list of claims, each checked against its source
+
+The model returns claims with a source number and a word-for-word quote, never a title or page. Those come
+from the database, so an invented reference cannot appear. Each citation is then checked: the source was
+given to the model, the quote is in it, the numbers in the claim are in it, and an entailment model
+(`nli-deberta-v3-base`) agrees that it supports the claim. A claim that fails gets one repair attempt and
+is then removed, and the reader can see what was removed. An answer with no claims left is reported as
+insufficient evidence.
+
+**Cost:** the last check is a model's opinion. It rejects some correct claims, especially ones that combine
+passages, and can accept wrong ones. Evidence comes only from the user's library.
+
+## 14. The answer cache is separate for each user
+
+Exact and semantic cache keys contain the user, the corpus version, the settings, the model and the prompt
+version. Redis holds only run IDs, and permissions are checked again before an answer is reused. The
+semantic cache reuses an answer above a cosine similarity of 0.96, chosen on ten question pairs, and never
+when numbers or negations differ.
+
+**Cost:** any change to any paper or permission empties the cache for everyone. That is simple and safe, but
+in a busy library the cache would rarely help. Ten pairs are few, so the threshold is a cautious guess.
+
+## 15. Graph facts need evidence, and most come without a language model
+
+Known methods, models, datasets and metrics are found by vocabulary, and an entailment model must agree that
+the sentence says the paper uses them. Citations between papers come from bibliographies. The language model
+adds only what needs reading: approach, findings, limitations and results, each with a quote that passes the
+checks in decision 13. Facts are saved in PostgreSQL with chunk, page, quote and extractor. Neo4j is built
+from them and can be rebuilt.
+
+**Cost:** an entity outside the vocabulary is missed unless the language model names it.
+
+## 16. Agents decide little
+
+The LangGraph workflow has a research agent that chooses the next search tool, an analysis agent that
+reads facts from each paper for comparisons, and a review agent that checks claims and sends rejected ones
+back once. Routing, limits and permissions are ordinary code. A model choice that cannot be read ends the
+search instead of the run. Every step is saved with its duration. A fixed sequence without agents answers
+simple questions, and the evaluation compares the two.
+
+**Cost:** the agents make more model calls for each question. The report shows how many.
+
+## 17. Two kinds of language model
+
+`anthropic` uses Claude with structured output. If a safety check declines a harmless question, the request
+falls back to another Claude model. Claude Opus 5.6 needs 30-day data retention at Anthropic.
+`chat_completions` works with Ollama and similar servers, so papers never leave the computer. LangSmith
+tracing and Ragas usage reports are switched off in code, because both would send data out.
+
+**Cost:** two clients to maintain. The Claude client has been tested against recorded reply shapes only, not
+the real service, because no API key was available during development.
+
+## 18. Drafted labels are called drafts
+
+A language model drafted the questions, reference answers and relevance grades by reading the pooled
+passages, without seeing which system found them. The report and the interface call the results provisional
+until a person has confirmed the labels on the Experiments screen. Raw results contain rankings and not
+scores, so metrics follow every corrected label without running the experiments again.
+
+**Cost:** until then, the labels may share the drafting model's mistakes. Pooling also misses relevant
+passages that no system found, so recall is an upper estimate.
+
+## 19. The interface shares the API's address
+
+The browser reaches the API under `/api` on the same address, through Vite during development and nginx in
+Docker. The session cookie can then be strict and unreadable to scripts. TypeScript types are generated from
+the API's own description, so a changed field fails the type check. The design's sample names and numbers
+were not copied: a screen shows real data or says that there is none.
+
+**Cost:** the frontend and API cannot be hosted on unrelated domains without changing the cookie.
+
+## 20. The Docker image is large
+
+The backend image is about 10 GB, because on Linux the PyTorch package from PyPI brings the CUDA
+libraries. A CPU-only build exists on PyTorch's own index and would be a fraction of that size, but it would
+need a second lock file.
+
+**Cost:** a slow first build. Running the models natively (decision 5) avoids it and is faster on a Mac.

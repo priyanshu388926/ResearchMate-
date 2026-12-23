@@ -1,46 +1,73 @@
 # ResearchMate AI
 
-A research assistant for academic papers that combines hybrid retrieval, a knowledge graph and
-an agentic workflow, and checks every citation against its source. The first research domains are
-fraud detection, financial risk, credit risk and transaction anomaly detection.
+A research assistant for academic papers. It answers questions from your own library, shows the page
+behind every statement, removes statements that its sources do not support, and measures how well all of
+this works.
 
-**Status: in development.** See the [milestones](docs/architecture.md#milestones) for what is planned
-and finished.
+![An answer with its evidence in the Research Room](docs/images/room.png)
+
+## What it does
+
+- **Hybrid retrieval:** BM25 and BGE vectors in Redis, weighted reciprocal rank fusion, and a
+  cross-encoder reranker.
+- **Knowledge graph:** methods, datasets, metrics, findings and citations in Neo4j, each with the quote that
+  proves it. The graph is a third retriever.
+- **Checked answers:** a model writes claims with quotes. Four checks decide what the reader sees, and an
+  unanswerable question gets "insufficient evidence".
+- **Agents:** a LangGraph workflow with research, analysis and review agents, fixed limits and a visible trace.
+- **Workspace:** PDF reader that highlights quotes, notes, paper comparison, literature reviews with
+  citations, and an interactive map.
+- **Evaluation:** five retrieval experiments, answer quality, Ragas, latency, cost and planted instructions,
+  all generated from raw results.
+- **Privacy:** papers are private until shared, permissions are part of every query, and a local model keeps
+  everything on your computer.
 
 ## Run it
 
-You need Docker, [uv](https://docs.astral.sh/uv/) and `make`.
+**Everything in Docker.** Needs Docker with 8 GB of memory and about 15 GB of disk space.
 
 ```bash
-make env          # creates .env with random local passwords
-make up           # starts Redis, PostgreSQL and Neo4j
-make install
-make migrate
-make api          # http://localhost:8000/docs
-make worker       # in a second terminal: processes uploaded papers
-make corpus       # in a third: loads 28 arXiv papers on fraud and credit risk
+make env              # creates .env with random local passwords
+make up-all           # http://localhost:3000
+make corpus-docker    # optional: loads 28 arXiv papers on fraud and credit risk
 ```
 
-The first upload downloads the BGE embedding model (about 130 MB) from Hugging Face.
+**On your computer**, which is faster on a Mac because the models use its GPU. Needs Docker,
+[uv](https://docs.astral.sh/uv/), Node.js 24 and `make`.
 
-`curl localhost:8000/health/ready` should report all three databases as `true`.
-To run the API in Docker as well, use `make env && make up-all` instead.
+```bash
+make env up install migrate
+make api              # http://localhost:8000/docs
+make worker           # second terminal: processes papers
+make web              # third terminal: http://localhost:5173
+make corpus           # optional: loads the 28 papers
+```
+
+The first paper downloads the embedding model from Hugging Face, and the first question the reranker and
+the entailment model, about 2.5 GB in total.
+
+**Add a language model** to get answers, comparisons and reviews. `.env` lists the settings for Claude and
+for a local model through Ollama. Without one, search, the library and the retrieval experiments still work.
+
+## Results
+
+RESULTS
 
 ## Test it
 
 ```bash
 make check              # style, strict types and unit tests; needs no services
-make test-integration   # real Redis, PostgreSQL and Neo4j; needs `make up`
+make up test-integration   # real Redis, PostgreSQL and Neo4j
+make test-browser       # a real browser, including accessibility checks
+make evaluate           # experiments E1 to E5 on the 28 papers, then the report
+make evaluate-answers   # answers, Ragas and planted instructions; needs a language model
 ```
 
-Integration tests create and drop their own PostgreSQL database, so they do not touch your data.
+Tests create and drop their own databases, so they do not touch your data.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): components, data flow, folder structure, milestones
+- [Architecture](docs/architecture.md): components, data flow, security, folder structure
 - [Decisions](docs/decisions.md): what was chosen, why, and what was given up
-
-## Results
-
-No experiments have been run yet. Results will appear here only when they can be regenerated from
-raw run files.
+- [Evaluation report](evaluation/report.md): all tables, charts and conditions
+- API reference: `http://localhost:8000/docs` while the API runs
